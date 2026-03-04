@@ -1,0 +1,210 @@
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { User, Users, LogOut, ChevronLeft, Menu } from 'lucide-react'
+import { storage } from '../utils/storage'
+
+const NAV_ITEMS = [
+  { path: '/dashboard/profile', label: '个人资料', icon: User },
+  { path: '/dashboard/users', label: '用户管理', icon: Users, role: 'ADMIN' },
+]
+
+export default function DashboardLayout({ children }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const user = storage.getUser()
+  const roles = user?.roles || []
+  const [collapsed, setCollapsed] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+
+  const visibleNav = NAV_ITEMS.filter(item => !item.role || roles.includes(item.role))
+
+  const handleLogout = () => {
+    storage.clear()
+    navigate('/login')
+  }
+
+  return (
+    <div className="min-h-screen bg-parchment-100 flex">
+      {/* Mobile overlay */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-ink-900/30 z-40 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar */}
+      <aside
+        className={`
+          fixed lg:static inset-y-0 left-0 z-50
+          flex flex-col bg-ink-900
+          transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]
+          ${collapsed ? 'w-[72px]' : 'w-[220px]'}
+          ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        `}
+      >
+        {/* Brand */}
+        <div className={`h-16 flex items-center border-b border-ink-800 ${collapsed ? 'justify-center px-0' : 'px-6'}`}>
+          <Link to="/dashboard/profile" className="flex items-center gap-2 overflow-hidden">
+            <h1 className="font-display text-xl font-medium text-parchment-100 tracking-tight whitespace-nowrap">
+              {collapsed ? (
+                <span>C<span className="text-bronze">H</span></span>
+              ) : (
+                <span>Campus<span className="text-bronze">Hub</span></span>
+              )}
+            </h1>
+          </Link>
+        </div>
+
+        {/* Nav */}
+        <nav className="flex-1 py-6">
+          {visibleNav.map((item) => {
+            const Icon = item.icon
+            const active = location.pathname === item.path
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setMobileOpen(false)}
+                className={`
+                  group flex items-center gap-3 mx-3 mb-1 rounded-sm
+                  transition-all duration-300
+                  ${collapsed ? 'justify-center px-0 py-3' : 'px-3 py-2.5'}
+                  ${active
+                    ? 'bg-bronze/10 text-bronze'
+                    : 'text-parchment-400 hover:text-parchment-100 hover:bg-ink-800'
+                  }
+                `}
+              >
+                <Icon size={18} strokeWidth={1.5} className="flex-shrink-0" />
+                {!collapsed && (
+                  <span className="text-[13px] font-sans tracking-wide">{item.label}</span>
+                )}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {/* Bottom */}
+        <div className="border-t border-ink-800">
+          {/* Collapse toggle */}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="hidden lg:flex w-full items-center justify-center py-3 text-parchment-500 hover:text-parchment-200 transition-colors"
+          >
+            <ChevronLeft
+              size={16}
+              className={`transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {/* Logout */}
+          <button
+            onClick={handleLogout}
+            className={`
+              w-full flex items-center gap-3 py-3.5 border-t border-ink-800
+              text-parchment-500 hover:text-red-400 transition-colors duration-300
+              ${collapsed ? 'justify-center px-0' : 'px-6'}
+            `}
+          >
+            <LogOut size={16} strokeWidth={1.5} />
+            {!collapsed && <span className="text-[13px] font-sans">退出登录</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar */}
+        <header className="h-16 flex items-center justify-between px-6 lg:px-10 border-b border-parchment-300/60 bg-parchment-50/50 backdrop-blur-sm">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden text-ink-600 hover:text-ink-900 transition-colors"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="hidden sm:block">
+              <p className="text-[11px] font-sans text-ink-400 tracking-widest uppercase">
+                {visibleNav.find(n => n.path === location.pathname)?.label || '概览'}
+              </p>
+            </div>
+          </div>
+
+          <div className="relative">
+            <button
+              onClick={() => setUserMenuOpen(!userMenuOpen)}
+              className="flex items-center gap-3 cursor-pointer"
+            >
+              <div className="text-right">
+                <p className="text-[13px] font-sans text-ink-700 font-medium">
+                  {user?.nickname || user?.username || '用户'}
+                </p>
+                <p className="text-[11px] font-sans text-ink-400">
+                  {roles.includes('ADMIN') ? '管理员' : roles.includes('ORGANIZER') ? '组织者' : '学生'}
+                </p>
+              </div>
+              <div className="w-8 h-8 rounded-full bg-ink-900 flex items-center justify-center">
+                <span className="text-[11px] font-sans text-bronze font-medium">
+                  {(user?.nickname || user?.username || 'U').charAt(0).toUpperCase()}
+                </span>
+              </div>
+            </button>
+
+            {/* User dropdown */}
+            <AnimatePresence>
+              {userMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-[55]" onClick={() => setUserMenuOpen(false)} />
+                  <motion.div
+                    initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                    transition={{ duration: 0.18 }}
+                    className="absolute right-0 top-full mt-2 w-44 bg-parchment-50 border border-parchment-300/60 shadow-lg z-[56] py-1"
+                  >
+                    <Link
+                      to="/dashboard/profile"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-sans text-ink-600 hover:text-ink-900 hover:bg-parchment-100 transition-colors"
+                    >
+                      <User size={14} strokeWidth={1.5} />
+                      个人资料
+                    </Link>
+                    <div className="mx-3 h-px bg-parchment-300/50" />
+                    <button
+                      onClick={() => { setUserMenuOpen(false); handleLogout() }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-sans text-ink-500 hover:text-red-500 hover:bg-red-50/50 transition-colors"
+                    >
+                      <LogOut size={14} strokeWidth={1.5} />
+                      退出登录
+                    </button>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 p-6 lg:p-10">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
+            {children}
+          </motion.div>
+        </main>
+      </div>
+    </div>
+  )
+}

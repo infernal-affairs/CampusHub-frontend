@@ -39,8 +39,7 @@ export default function Login() {
           nickname: res.data.nickname,
           roles: res.data.roles,
         })
-        // TODO: navigate to dashboard
-        alert('登录成功！欢迎 ' + (res.data.nickname || res.data.username))
+        navigate('/dashboard/profile')
       } else {
         setError(res.message || '登录失败')
       }
