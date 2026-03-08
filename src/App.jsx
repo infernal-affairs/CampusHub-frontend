@@ -4,6 +4,15 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import Profile from './pages/Profile'
 import UserManagement from './pages/UserManagement'
+import ActivityList from './pages/ActivityList'
+import ActivityDetail from './pages/ActivityDetail'
+import MyActivities from './pages/MyActivities'
+import ActivityManagement from './pages/ActivityManagement'
+import AdminAudit from './pages/AdminAudit'
+import CategoryManagement from './pages/CategoryManagement'
+import Announcements from './pages/Announcements'
+import Notifications from './pages/Notifications'
+import AdminDashboard from './pages/AdminDashboard'
 import { storage } from './utils/storage'
 
 function RequireAuth({ children }) {
@@ -28,9 +37,19 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route path="/dashboard/profile" element={<RequireAuth><Profile /></RequireAuth>} />
-        <Route path="/dashboard/users" element={<RequireAuth><RequireRole role="ADMIN"><UserManagement /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/activities" element={<RequireAuth><ActivityList /></RequireAuth>} />
+        <Route path="/dashboard/activities/:id" element={<RequireAuth><ActivityDetail /></RequireAuth>} />
+        <Route path="/dashboard/my-activities" element={<RequireAuth><MyActivities /></RequireAuth>} />
+        <Route path="/dashboard/announcements" element={<RequireAuth><Announcements /></RequireAuth>} />
+        <Route path="/dashboard/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
 
-        <Route path="/dashboard" element={<Navigate to="/dashboard/profile" replace />} />
+        <Route path="/dashboard/activity-manage" element={<RequireAuth><RequireRole role="ORGANIZER"><ActivityManagement /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/audit" element={<RequireAuth><RequireRole role="ADMIN"><AdminAudit /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/categories" element={<RequireAuth><RequireRole role="ADMIN"><CategoryManagement /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/users" element={<RequireAuth><RequireRole role="ADMIN"><UserManagement /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/stats" element={<RequireAuth><RequireRole role="ADMIN"><AdminDashboard /></RequireRole></RequireAuth>} />
+
+        <Route path="/dashboard" element={<Navigate to="/dashboard/activities" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

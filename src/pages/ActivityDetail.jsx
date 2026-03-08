@@ -1,0 +1,376 @@
+import { useState, useEffect } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X } from 'lucide-react'
+import DashboardLayout from '../components/DashboardLayout'
+import { activityApi } from '../api/activity'
+import { storage } from '../utils/storage'
+
+const STATUS_LABEL = {
+  DRAFT: '草稿', PENDING_AUDIT: '待审核', APPROVED: '报名中',
+  REJECTED: '已驳回', REGISTRATION_CLOSED: '报名截止',
+  IN_PROGRESS: '进行中', FINISHED: '已结束', CANCELLED: '已取消',
+}
+const STATUS_COLOR = {
+  APPROVED: 'text-green-700 bg-green-50',
+  IN_PROGRESS: 'text-blue-600 bg-blue-50',
+  FINISHED: 'text-ink-500 bg-parchment-200',
+  REJECTED: 'text-red-600 bg-red-50',
+  PENDING_AUDIT: 'text-yellow-600 bg-yellow-50',
+}
+
+function formatDate(str) {
+  if (!str) return '-'
+  return new Date(str).toLocaleString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+function FeedbackModal({ activityId, onClose, onSubmitted }) {
+  const [rating, setRating] = useState(5)
+  const [comment, setComment] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const { data: res } = await activityApi.submitFeedback(activityId, { rating, comment })
+      if (res.code === 200) { onSubmitted(); onClose() }
+      else setError(res.message)
+    } catch (err) {
+      setError(err.response?.data?.message || '提交失败')
+    } finally { setLoading(false) }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-ink-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 12 }}
+        transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="bg-parchment-50 w-full max-w-[400px] p-8 shadow-xl relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button onClick={onClose} className="absolute top-4 right-4 text-ink-400 hover:text-ink-700 transition-colors">
+          <X size={18} />
+        </button>
+        <h3 className="font-display text-xl text-ink-900 mb-1">活动评价</h3>
+        <div className="w-8 h-px bg-bronze/40 mb-6" />
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-3">评分</label>
+            <div className="flex gap-1">
+              {[1, 2, 3, 4, 5].map(s => (
+                <button key={s} type="button" onClick={() => setRating(s)}
+                  className="p-1 transition-transform hover:scale-110"
+                >
+                  <Star size={24} strokeWidth={1.5}
+                    className={s <= rating ? 'fill-bronze text-bronze' : 'text-parchment-400'}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-2">评价内容</label>
+            <textarea
+              value={comment} onChange={(e) => setComment(e.target.value)}
+              rows={3} placeholder="分享你的体验..."
+              className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+            />
+          </div>
+          {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
+          <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
+            {loading && <Loader2 size={14} className="animate-spin" />}
+            {loading ? '提交中...' : '提交评价'}
+          </button>
+        </form>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+export default function ActivityDetail() {
+  const { id } = useParams()
+  const [activity, setActivity] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [regLoading, setRegLoading] = useState(false)
+  const [msg, setMsg] = useState({ text: '', type: '' })
+  const [feedbackList, setFeedbackList] = useState([])
+  const [feedbackStats, setFeedbackStats] = useState(null)
+  const [showFeedback, setShowFeedback] = useState(false)
+  const [checkinCode, setCheckinCode] = useState(null)
+  const [copied, setCopied] = useState(false)
+
+  const user = storage.getUser()
+
+  const fetchActivity = async () => {
+    try {
+      const { data: res } = await activityApi.getDetail(id)
+      if (res.code === 200) setActivity(res.data)
+    } catch (e) { console.error(e) }
+    finally { setLoading(false) }
+  }
+
+  const fetchFeedback = async () => {
+    try {
+      const [fbRes, stRes] = await Promise.all([
+        activityApi.getFeedback(id),
+        activityApi.getFeedbackStats(id),
+      ])
+      if (fbRes.data.code === 200) setFeedbackList(fbRes.data.data || [])
+      if (stRes.data.code === 200) setFeedbackStats(stRes.data.data)
+    } catch (e) { /* ignore */ }
+  }
+
+  const fetchCheckinCode = async () => {
+    try {
+      const { data: res } = await activityApi.getCheckinCode(id)
+      if (res.code === 200) setCheckinCode(res.data)
+    } catch (e) { /* not registered */ }
+  }
+
+  useEffect(() => { fetchActivity(); fetchFeedback(); fetchCheckinCode() }, [id])
+
+  const showMsg = (text, type = 'success') => {
+    setMsg({ text, type })
+    setTimeout(() => setMsg({ text: '', type: '' }), 3000)
+  }
+
+  const handleRegister = async () => {
+    setRegLoading(true)
+    try {
+      const { data: res } = await activityApi.register(id)
+      if (res.code === 200) {
+        showMsg('报名成功！')
+        setCheckinCode(res.data?.checkinCode)
+        fetchActivity()
+      } else showMsg(res.message, 'error')
+    } catch (e) { showMsg(e.response?.data?.message || '报名失败', 'error') }
+    finally { setRegLoading(false) }
+  }
+
+  const handleCancel = async () => {
+    setRegLoading(true)
+    try {
+      const { data: res } = await activityApi.cancelRegister(id)
+      if (res.code === 200) {
+        showMsg('已取消报名')
+        setCheckinCode(null)
+        fetchActivity()
+      } else showMsg(res.message, 'error')
+    } catch (e) { showMsg(e.response?.data?.message || '操作失败', 'error') }
+    finally { setRegLoading(false) }
+  }
+
+  const handleCopy = () => {
+    if (checkinCode) {
+      navigator.clipboard.writeText(checkinCode)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex justify-center py-20">
+          <Loader2 size={24} className="animate-spin text-bronze" />
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  if (!activity) {
+    return (
+      <DashboardLayout>
+        <div className="py-20 text-center">
+          <p className="text-[14px] font-sans text-ink-400">活动不存在</p>
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  const a = activity
+
+  return (
+    <DashboardLayout>
+      <div className="max-w-4xl">
+        {/* Back */}
+        <Link to="/dashboard/activities" className="inline-flex items-center gap-1.5 text-[13px] font-sans text-ink-500 hover:text-bronze transition-colors mb-6">
+          <ArrowLeft size={15} />
+          返回活动列表
+        </Link>
+
+        {/* Message */}
+        <AnimatePresence>
+          {msg.text && (
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              className={`mb-4 px-4 py-2.5 text-[13px] font-sans ${msg.type === 'error' ? 'text-red-600 bg-red-50/60' : 'text-green-700 bg-green-50/60'}`}
+            >
+              {msg.text}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Main card */}
+        <div className="bg-parchment-50 border border-parchment-300/50">
+          <div className="p-6 lg:p-8">
+            {/* Category + Status */}
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase">
+                {a.categoryName || '未分类'}
+              </span>
+              <span className={`px-2.5 py-0.5 text-[11px] font-sans ${STATUS_COLOR[a.status] || 'text-ink-500 bg-parchment-200'}`}>
+                {STATUS_LABEL[a.status] || a.status}
+              </span>
+            </div>
+
+            {/* Title */}
+            <h1 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight mb-2">
+              {a.title}
+            </h1>
+            <div className="w-10 h-px bg-bronze/40 mb-6" />
+
+            {/* Meta grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div className="flex items-center gap-2.5 text-[13px] font-sans text-ink-600">
+                <Clock size={15} strokeWidth={1.5} className="text-ink-400" />
+                <div>
+                  <p>{formatDate(a.startTime)}</p>
+                  <p className="text-[12px] text-ink-400">至 {formatDate(a.endTime)}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 text-[13px] font-sans text-ink-600">
+                <MapPin size={15} strokeWidth={1.5} className="text-ink-400" />
+                <span>{a.location || '-'}</span>
+              </div>
+              <div className="flex items-center gap-2.5 text-[13px] font-sans text-ink-600">
+                <Users size={15} strokeWidth={1.5} className="text-ink-400" />
+                <span>{a.currentParticipants || 0}{a.maxParticipants > 0 ? ` / ${a.maxParticipants}` : ''} 人报名</span>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="pt-5 border-t border-parchment-300/40">
+              <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">活动详情</h3>
+              <p className="text-[14px] font-sans text-ink-700 leading-relaxed whitespace-pre-wrap">
+                {a.description || '暂无详情'}
+              </p>
+            </div>
+          </div>
+
+          {/* Action bar */}
+          <div className="px-6 lg:px-8 py-4 border-t border-parchment-300/40 bg-parchment-100/30 flex flex-wrap items-center gap-3">
+            {a.status === 'APPROVED' && (
+              <>
+                {checkinCode ? (
+                  <button onClick={handleCancel} disabled={regLoading}
+                    className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-300 disabled:opacity-40"
+                  >
+                    {regLoading && <Loader2 size={13} className="animate-spin" />}
+                    取消报名
+                  </button>
+                ) : (
+                  <button onClick={handleRegister} disabled={regLoading}
+                    className="flex items-center gap-1.5 px-5 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors duration-300 disabled:opacity-40"
+                  >
+                    {regLoading && <Loader2 size={13} className="animate-spin" />}
+                    立即报名
+                  </button>
+                )}
+              </>
+            )}
+
+            <button onClick={() => setShowFeedback(true)}
+              className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-bronze hover:text-bronze transition-all duration-300"
+            >
+              <Star size={13} />
+              评价活动
+            </button>
+          </div>
+        </div>
+
+        {/* Checkin code card */}
+        {checkinCode && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            className="mt-5 bg-parchment-50 border border-parchment-300/50 p-6"
+          >
+            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">签到验证码</h3>
+            <div className="flex items-center gap-3">
+              <span className="font-display text-2xl text-bronze tracking-[0.15em] font-medium">
+                {checkinCode}
+              </span>
+              <button onClick={handleCopy}
+                className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300"
+              >
+                {copied ? <Check size={12} /> : <Copy size={12} />}
+                {copied ? '已复制' : '复制'}
+              </button>
+            </div>
+            <p className="mt-2 text-[12px] font-sans text-ink-400">活动签到时出示此验证码给组织者</p>
+          </motion.div>
+        )}
+
+        {/* Feedback section */}
+        <div className="mt-5 bg-parchment-50 border border-parchment-300/50 p-6 lg:p-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase">活动评价</h3>
+            {feedbackStats && (
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <Star size={14} className="fill-bronze text-bronze" />
+                  <span className="text-[14px] font-sans text-ink-800 font-medium">{feedbackStats.avgRating || '-'}</span>
+                </div>
+                <span className="text-[12px] font-sans text-ink-400">({feedbackStats.totalCount} 条评价)</span>
+              </div>
+            )}
+          </div>
+
+          {feedbackList.length === 0 ? (
+            <p className="text-[13px] font-sans text-ink-400 py-4">暂无评价</p>
+          ) : (
+            <div className="divide-y divide-parchment-300/40">
+              {feedbackList.map((fb, idx) => (
+                <div key={fb.id || idx} className="py-3.5">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <div className="flex">
+                      {[1, 2, 3, 4, 5].map(s => (
+                        <Star key={s} size={12}
+                          className={s <= fb.rating ? 'fill-bronze text-bronze' : 'text-parchment-400'}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-sans text-ink-400">
+                      {fb.createdAt ? new Date(fb.createdAt).toLocaleDateString('zh-CN') : ''}
+                    </span>
+                  </div>
+                  {fb.comment && (
+                    <p className="text-[13px] font-sans text-ink-600 leading-relaxed">{fb.comment}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Feedback modal */}
+      <AnimatePresence>
+        {showFeedback && (
+          <FeedbackModal
+            activityId={id}
+            onClose={() => setShowFeedback(false)}
+            onSubmitted={fetchFeedback}
+          />
+        )}
+      </AnimatePresence>
+    </DashboardLayout>
+  )
+}

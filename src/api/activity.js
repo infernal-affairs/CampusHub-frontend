@@ -1,0 +1,48 @@
+import api from './auth'
+
+export const activityApi = {
+  // 公共
+  listPublic: (params) => api.get('/activities', { params }),
+  getDetail: (id) => api.get(`/activities/${id}`),
+
+  // 组织者
+  create: (data) => api.post('/activities', data),
+  update: (id, data) => api.put(`/activities/${id}`, data),
+  remove: (id) => api.delete(`/activities/${id}`),
+  submit: (id) => api.put(`/activities/${id}/submit`),
+  withdraw: (id) => api.put(`/activities/${id}/withdraw`),
+  getMyActivities: () => api.get('/activities/my'),
+
+  // 报名
+  register: (id) => api.post(`/activities/${id}/register`),
+  cancelRegister: (id) => api.delete(`/activities/${id}/register`),
+  getRegistrations: (id) => api.get(`/activities/${id}/registrations`),
+  getCheckinCode: (id) => api.get(`/activities/${id}/checkin-code`),
+  getMyRegistrations: () => api.get('/activities/my-registrations'),
+
+  // 签到
+  checkinByCode: (id, code) => api.post(`/activities/${id}/checkin/code`, { code }),
+  checkinByStudentNo: (id, studentNo) => api.post(`/activities/${id}/checkin/student-no`, { studentNo }),
+
+  // 评价
+  submitFeedback: (id, data) => api.post(`/activities/${id}/feedback`, data),
+  getFeedback: (id) => api.get(`/activities/${id}/feedback`),
+  getFeedbackStats: (id) => api.get(`/activities/${id}/feedback/stats`),
+
+  // 管理员审核
+  listPending: () => api.get('/admin/activities/pending'),
+  approve: (id) => api.put(`/admin/activities/${id}/approve`),
+  reject: (id, reason) => api.put(`/admin/activities/${id}/reject`, { reason }),
+
+  // 分类
+  listCategories: () => api.get('/categories'),
+  createCategory: (data) => api.post('/categories', data),
+  updateCategory: (id, data) => api.put(`/categories/${id}`, data),
+  toggleCategory: (id, enabled) => api.put(`/categories/${id}/status`, null, { params: { enabled } }),
+
+  // 导出
+  exportRegistrations: (id) => api.get(`/export/activities/${id}/registrations`, { responseType: 'blob' }),
+
+  // 统计
+  getActivityStats: (id) => api.get(`/stats/activity/${id}`),
+}

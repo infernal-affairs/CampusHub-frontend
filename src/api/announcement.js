@@ -1,0 +1,10 @@
+import api from './auth'
+
+export const announcementApi = {
+  listActive: () => api.get('/announcements'),
+  listAll: () => api.get('/announcements/all'),
+  create: (data) => api.post('/announcements', data),
+  update: (id, data) => api.put(`/announcements/${id}`, data),
+  updateStatus: (id, status) => api.put(`/announcements/${id}/status`, null, { params: { status } }),
+  remove: (id) => api.delete(`/announcements/${id}`),
+}
