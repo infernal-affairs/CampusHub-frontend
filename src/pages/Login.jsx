@@ -123,7 +123,7 @@ export default function Login() {
         {/* Divider */}
         <div className="mt-10 flex items-center gap-4">
           <div className="flex-1 h-px bg-ink-300/60" />
-          <span className="text-[11px] text-ink-400 font-sans tracking-wider">OR</span>
+          <span className="text-[11px] text-ink-400 font-sans tracking-wider">或</span>
           <div className="flex-1 h-px bg-ink-300/60" />
         </div>
 

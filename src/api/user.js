@@ -12,4 +12,5 @@ export const userApi = {
   updateUserStatus: (id, status) => api.put(`/admin/users/${id}/status`, null, { params: { status } }),
   assignRole: (id, data) => api.post(`/admin/users/${id}/roles`, data),
   revokeRole: (id, roleCode) => api.delete(`/admin/users/${id}/roles/${roleCode}`),
+  resetPassword: (id) => api.put(`/admin/users/${id}/reset-password`),
 }

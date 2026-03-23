@@ -164,7 +164,7 @@ export default function ForgotPassword() {
             type="email"
             value={form.email}
             onChange={updateField('email')}
-            placeholder="your@email.com"
+            placeholder="请输入邮箱地址"
             error={errors.email}
             delay={1}
           />

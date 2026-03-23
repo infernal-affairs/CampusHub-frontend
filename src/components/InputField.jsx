@@ -25,7 +25,7 @@ export default function InputField({
       className="relative"
     >
       {label && (
-        <label className="block text-[12px] font-sans font-medium text-ink-500 tracking-[0.06em] uppercase mb-1">
+        <label className="block text-[12px] font-sans font-medium text-ink-500 mb-1">
           {label}
         </label>
       )}

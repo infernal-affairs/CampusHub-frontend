@@ -38,7 +38,8 @@ export const activityApi = {
   listCategories: () => api.get('/categories'),
   createCategory: (data) => api.post('/categories', data),
   updateCategory: (id, data) => api.put(`/categories/${id}`, data),
-  toggleCategory: (id, enabled) => api.put(`/categories/${id}/status`, null, { params: { enabled } }),
+  toggleCategory: (id, enabled) => api.put(`/categories/${id}/status`, null, { params: { enabled: enabled ? 1 : 0 } }),
+  deleteCategory: (id) => api.delete(`/categories/${id}`),
 
   // 导出
   exportRegistrations: (id) => api.get(`/export/activities/${id}/registrations`, { responseType: 'blob' }),

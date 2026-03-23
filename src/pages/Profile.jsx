@@ -9,6 +9,7 @@ import { storage } from '../utils/storage'
 
 const GENDER_MAP = { 0: '未设置', 1: '男', 2: '女' }
 const STATUS_MAP = { 0: '待激活', 1: '正常', 2: '锁定', 3: '禁用' }
+const GRADE_MAP = { 1: '大一', 2: '大二', 3: '大三', 4: '大四' }
 
 const FIELD_LABELS = {
   username: '用户名',
@@ -33,7 +34,7 @@ function InfoRow({ label, value, delay = 0 }) {
       transition={{ duration: 0.35, delay: delay * 0.05, ease: 'easeOut' }}
       className="flex items-baseline py-3.5 border-b border-parchment-300/40 last:border-0"
     >
-      <span className="w-28 flex-shrink-0 text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase">
+      <span className="w-28 flex-shrink-0 text-[11px] font-sans text-ink-400">
         {label}
       </span>
       <span className="text-[14px] font-sans text-ink-800">
@@ -47,7 +48,7 @@ function EditField({ label, value, onChange, type = 'text' }) {
   if (type === 'gender') {
     return (
       <div className="py-3 border-b border-parchment-300/40">
-        <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-2">
+        <label className="block text-[11px] font-sans text-ink-400 mb-2">
           {label}
         </label>
         <div className="flex gap-3">
@@ -309,7 +310,7 @@ export default function Profile() {
         <div className="flex-1 min-w-0 space-y-6">
           {/* 基本信息 */}
           <section className="bg-parchment-50 p-6 lg:p-8 border border-parchment-300/50">
-            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-4">基本信息</h3>
+            <h3 className="text-[11px] font-sans text-ink-400 mb-4">基本信息</h3>
             {editing ? (
               <div className="space-y-1">
                 <InfoRow label={FIELD_LABELS.username} value={p.username} />
@@ -334,7 +335,7 @@ export default function Profile() {
 
           {/* 角色信息 */}
           <section className="bg-parchment-50 p-6 lg:p-8 border border-parchment-300/50">
-            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-4">角色信息</h3>
+            <h3 className="text-[11px] font-sans text-ink-400 mb-4">角色信息</h3>
             <div className="flex flex-wrap gap-2 mb-4">
               {p.roles?.map(role => (
                 <span
@@ -349,17 +350,17 @@ export default function Profile() {
             {/* 学生信息 */}
             {p.roles?.includes('STUDENT') && (
               <div className="mt-4 pt-4 border-t border-parchment-300/40">
-                <p className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-2">学生信息</p>
+                <p className="text-[11px] font-sans text-ink-400 mb-2">学生信息</p>
                 <InfoRow label={FIELD_LABELS.studentNo} value={p.studentNo} delay={1} />
                 <InfoRow label={FIELD_LABELS.className} value={p.className} delay={2} />
-                <InfoRow label={FIELD_LABELS.grade} value={p.grade ? `大${p.grade}` : null} delay={3} />
+                <InfoRow label={FIELD_LABELS.grade} value={p.grade ? GRADE_MAP[p.grade] : null} delay={3} />
               </div>
             )}
 
             {/* 组织者信息 */}
             {p.roles?.includes('ORGANIZER') && (
               <div className="mt-4 pt-4 border-t border-parchment-300/40">
-                <p className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-2">组织者信息</p>
+                <p className="text-[11px] font-sans text-ink-400 mb-2">组织者信息</p>
                 <InfoRow label={FIELD_LABELS.organizerStaffNo} value={p.organizerStaffNo} delay={1} />
                 <InfoRow label={FIELD_LABELS.department} value={p.department} delay={2} />
               </div>
@@ -368,7 +369,7 @@ export default function Profile() {
             {/* 管理员信息 */}
             {p.roles?.includes('ADMIN') && (
               <div className="mt-4 pt-4 border-t border-parchment-300/40">
-                <p className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-2">管理员信息</p>
+                <p className="text-[11px] font-sans text-ink-400 mb-2">管理员信息</p>
                 <InfoRow label={FIELD_LABELS.adminStaffNo} value={p.adminStaffNo} delay={1} />
               </div>
             )}
@@ -384,7 +385,7 @@ export default function Profile() {
             transition={{ duration: 0.5, delay: 0.15 }}
             className="bg-parchment-50 border border-parchment-300/50 p-6"
           >
-            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-5">账号概况</h3>
+            <h3 className="text-[11px] font-sans text-ink-400 mb-5">账号概况</h3>
 
             <div className="flex items-center gap-4 mb-5">
               <div className="w-14 h-14 rounded-full bg-ink-900 flex items-center justify-center flex-shrink-0">
@@ -400,19 +401,19 @@ export default function Profile() {
 
             <div className="space-y-3 pt-4 border-t border-parchment-300/40">
               <div className="flex justify-between items-center">
-                <span className="text-[11px] font-sans text-ink-400 tracking-wide uppercase">注册时间</span>
+                <span className="text-[11px] font-sans text-ink-400">注册时间</span>
                 <span className="text-[12px] font-sans text-ink-600">
                   {p.createdAt ? new Date(p.createdAt).toLocaleDateString('zh-CN') : '-'}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[11px] font-sans text-ink-400 tracking-wide uppercase">账号状态</span>
+                <span className="text-[11px] font-sans text-ink-400">账号状态</span>
                 <span className={`text-[11px] font-sans px-2 py-0.5 ${p.status === 1 ? 'text-green-700 bg-green-50' : 'text-red-600 bg-red-50'}`}>
                   {STATUS_MAP[p.status]}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[11px] font-sans text-ink-400 tracking-wide uppercase">角色数量</span>
+                <span className="text-[11px] font-sans text-ink-400">角色数量</span>
                 <span className="text-[12px] font-sans text-ink-600">{p.roles?.length || 0}</span>
               </div>
             </div>

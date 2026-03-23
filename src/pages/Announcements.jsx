@@ -23,7 +23,7 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
     title: announcement?.title || '',
     content: announcement?.content || '',
     type: announcement?.type || 'GENERAL',
-    pinned: announcement?.pinned || false,
+    pinned: announcement?.pinned === 1 || false,
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -33,9 +33,10 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
     setLoading(true)
     setError('')
     try {
+      const payload = { ...form, pinned: form.pinned ? 1 : 0 }
       const { data: res } = isEdit
-        ? await announcementApi.update(announcement.id, form)
-        : await announcementApi.create(form)
+        ? await announcementApi.update(announcement.id, payload)
+        : await announcementApi.create(payload)
       if (res.code === 200) { onSaved(); onClose() }
       else setError(res.message)
     } catch (err) {
@@ -64,13 +65,13 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">标题</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">标题</label>
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required
               className="auth-input !py-2" placeholder="公告标题" />
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">类型</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">类型</label>
             <div className="flex gap-2">
               {[{ v: 'GENERAL', l: '通知' }, { v: 'IMPORTANT', l: '重要' }, { v: 'URGENT', l: '紧急' }].map(opt => (
                 <button key={opt.v} type="button" onClick={() => setForm({ ...form, type: opt.v })}
@@ -83,7 +84,7 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">内容</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">内容</label>
             <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={5} required
               className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
               placeholder="公告内容..." />
@@ -139,11 +140,11 @@ export default function Announcements() {
   }
 
   const handleToggleStatus = async (id, currentStatus) => {
-    const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+    const newStatus = currentStatus === 1 ? 0 : 1
     setActionLoading(`status-${id}`)
     try {
       const { data: res } = await announcementApi.updateStatus(id, newStatus)
-      if (res.code === 200) { showMsg(newStatus === 'ACTIVE' ? '已发布' : '已下架'); fetchAnnouncements() }
+      if (res.code === 200) { showMsg(newStatus === 1 ? '已发布' : '已下架'); fetchAnnouncements() }
       else showMsg(res.message, 'error')
     } catch (e) { showMsg(e.response?.data?.message || '操作失败', 'error') }
     finally { setActionLoading('') }
@@ -211,11 +212,11 @@ export default function Announcements() {
                 <div className="p-5 lg:p-6">
                   {/* Header line */}
                   <div className="flex items-center gap-2 mb-3">
-                    {ann.pinned && <Pin size={13} className="text-bronze flex-shrink-0" />}
+                    {ann.pinned === 1 && <Pin size={13} className="text-bronze flex-shrink-0" />}
                     <span className={`px-2 py-0.5 text-[11px] font-sans ${TYPE_COLOR[ann.type] || 'text-ink-500 bg-parchment-200'}`}>
                       {TYPE_LABEL[ann.type] || ann.type}
                     </span>
-                    {isAdmin && ann.status !== 'ACTIVE' && (
+                    {isAdmin && ann.status !== 1 && (
                       <span className="px-2 py-0.5 text-[11px] font-sans text-ink-400 bg-parchment-200">未发布</span>
                     )}
                     <span className="ml-auto flex items-center gap-1 text-[11px] font-sans text-ink-400">
@@ -239,8 +240,8 @@ export default function Announcements() {
                         className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:border-ink-400 transition-all duration-300 disabled:opacity-40"
                       >
                         {actionLoading === `status-${ann.id}` ? <Loader2 size={12} className="animate-spin" /> :
-                          ann.status === 'ACTIVE' ? <EyeOff size={12} /> : <Eye size={12} />}
-                        {ann.status === 'ACTIVE' ? '下架' : '发布'}
+                          ann.status === 1 ? <EyeOff size={12} /> : <Eye size={12} />}
+                        {ann.status === 1 ? '下架' : '发布'}
                       </button>
                       <button onClick={() => handleDelete(ann.id)}
                         disabled={actionLoading === `delete-${ann.id}`}

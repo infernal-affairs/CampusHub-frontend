@@ -28,7 +28,10 @@ export default function Notifications() {
         notificationApi.unreadCount(),
       ])
       if (listRes.data.code === 200) setNotifications(listRes.data.data || [])
-      if (countRes.data.code === 200) setUnreadCount(countRes.data.data || 0)
+      if (countRes.data.code === 200) {
+        const d = countRes.data.data
+        setUnreadCount(typeof d === 'number' ? d : (d?.unreadCount || 0))
+      }
     } catch (e) { console.error(e) }
     finally { setLoading(false) }
   }
@@ -109,10 +112,15 @@ export default function Notifications() {
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <p className={`text-[14px] font-sans leading-relaxed ${n.isRead ? 'text-ink-500' : 'text-ink-800'}`}>
-                      {n.content || n.message}
+                    {n.title && (
+                      <p className={`text-[14px] font-sans font-medium mb-1 ${n.isRead ? 'text-ink-600' : 'text-ink-900'}`}>
+                        {n.title}
+                      </p>
+                    )}
+                    <p className={`text-[13px] font-sans leading-relaxed ${n.isRead ? 'text-ink-400' : 'text-ink-600'}`}>
+                      {n.content || n.message || ''}
                     </p>
-                    <p className="mt-1 text-[11px] font-sans text-ink-400">{formatDate(n.createdAt)}</p>
+                    <p className="mt-1.5 text-[11px] font-sans text-ink-400">{formatDate(n.createdAt)}</p>
                   </div>
 
                   {/* Mark read */}

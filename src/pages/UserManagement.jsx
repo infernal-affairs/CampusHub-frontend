@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Search, ShieldCheck, ShieldOff, UserPlus, UserMinus, X, ChevronLeft, ChevronRight, Unlock, Lock } from 'lucide-react'
+import { Loader2, Search, ShieldCheck, ShieldOff, UserPlus, UserMinus, X, ChevronLeft, ChevronRight, Unlock, Lock, KeyRound } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { userApi } from '../api/user'
 
@@ -95,6 +95,23 @@ function UserPanel({ userId, onClose, onRefresh }) {
       }
     } catch (err) {
       showMsg(err.response?.data?.message || '操作失败', 'error')
+    } finally {
+      setActionLoading('')
+    }
+  }
+
+  const handleResetPassword = async () => {
+    if (!window.confirm(`确定要重置用户「${user?.nickname || user?.username}」的密码吗？\n学生账号将重置为学号后6位，其他账号重置为 Abc123456`)) return
+    setActionLoading('resetPwd')
+    try {
+      const { data: res } = await userApi.resetPassword(userId)
+      if (res.code === 200) {
+        showMsg('密码已重置')
+      } else {
+        showMsg(res.message, 'error')
+      }
+    } catch (err) {
+      showMsg(err.response?.data?.message || '重置失败', 'error')
     } finally {
       setActionLoading('')
     }
@@ -195,7 +212,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
                   user.adminStaffNo && ['管理员工号', user.adminStaffNo],
                 ].filter(Boolean).map(([label, value], idx) => (
                   <div key={idx} className="flex items-center px-4 py-3">
-                    <span className="w-24 flex-shrink-0 text-[11px] font-sans text-ink-400 tracking-[0.06em] uppercase">{label}</span>
+                    <span className="w-24 flex-shrink-0 text-[11px] font-sans text-ink-400">{label}</span>
                     <span className="text-[13px] font-sans text-ink-700">{value || <span className="text-ink-300 italic">-</span>}</span>
                   </div>
                 ))}
@@ -204,7 +221,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
               {/* Roles section */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase">角色</span>
+                  <span className="text-[11px] font-sans text-ink-400">角色</span>
                   {availableRoles.length > 0 && (
                     <button
                       onClick={() => setShowAssign(!showAssign)}
@@ -245,7 +262,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
                       className="mt-4 p-4 border border-parchment-300/50 bg-parchment-100/50 space-y-3"
                     >
                       <div>
-                        <label className="block text-[11px] font-sans text-ink-400 tracking-[0.06em] uppercase mb-1">选择角色</label>
+                        <label className="block text-[11px] font-sans text-ink-400 mb-1">选择角色</label>
                         <div className="flex gap-2">
                           {availableRoles.map(r => (
                             <button
@@ -262,7 +279,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
 
                       {(assignForm.roleCode === 'ORGANIZER' || assignForm.roleCode === 'ADMIN') && (
                         <div>
-                          <label className="block text-[11px] font-sans text-ink-400 tracking-[0.06em] uppercase mb-1">工号</label>
+                          <label className="block text-[11px] font-sans text-ink-400 mb-1">工号</label>
                           <input
                             value={assignForm.staffNo}
                             onChange={(e) => setAssignForm({ ...assignForm, staffNo: e.target.value })}
@@ -275,7 +292,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
 
                       {assignForm.roleCode === 'ORGANIZER' && (
                         <div>
-                          <label className="block text-[11px] font-sans text-ink-400 tracking-[0.06em] uppercase mb-1">部门</label>
+                          <label className="block text-[11px] font-sans text-ink-400 mb-1">部门</label>
                           <input
                             value={assignForm.department}
                             onChange={(e) => setAssignForm({ ...assignForm, department: e.target.value })}
@@ -325,6 +342,14 @@ function UserPanel({ userId, onClose, onRefresh }) {
                     手动解锁
                   </button>
                 )}
+                <button
+                  onClick={handleResetPassword}
+                  disabled={actionLoading === 'resetPwd'}
+                  className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-sans border border-blue-200 text-blue-600 hover:bg-blue-50 transition-all duration-300 disabled:opacity-40"
+                >
+                  {actionLoading === 'resetPwd' ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
+                  重置密码
+                </button>
                 <button
                   onClick={() => handleToggleStatus()}
                   disabled={actionLoading === 'status'}
@@ -446,7 +471,7 @@ export default function UserManagement() {
           {/* Table header */}
           <div className="hidden md:grid grid-cols-[1fr_1fr_0.8fr_0.7fr_0.5fr] gap-4 px-6 py-3 border-b border-parchment-300/60 bg-parchment-100/50">
             {['用户', '联系方式', '角色', '状态', '操作'].map(h => (
-              <span key={h} className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase">{h}</span>
+              <span key={h} className="text-[11px] font-sans text-ink-400">{h}</span>
             ))}
           </div>
 

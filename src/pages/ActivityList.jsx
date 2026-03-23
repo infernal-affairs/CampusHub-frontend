@@ -76,12 +76,20 @@ export default function ActivityList() {
           >
             全部
           </button>
-          {categories.map(c => (
+          {[...categories].sort((a, b) => {
+            if (a.enabled === b.enabled) return (a.sortOrder || 0) - (b.sortOrder || 0)
+            return a.enabled === 1 ? -1 : 1
+          }).map(c => (
             <button
               key={c.id}
-              onClick={() => setQuery({ ...query, categoryId: c.id, pageNum: 1 })}
+              disabled={c.enabled !== 1}
+              onClick={() => c.enabled === 1 && setQuery({ ...query, categoryId: c.id, pageNum: 1 })}
               className={`px-4 py-1.5 text-[12px] font-sans border transition-all duration-300 ${
-                query.categoryId === c.id ? 'border-bronze bg-bronze/8 text-bronze' : 'border-parchment-300 text-ink-500 hover:border-ink-400'
+                c.enabled !== 1
+                  ? 'border-parchment-200 text-ink-300 bg-parchment-100 cursor-not-allowed line-through'
+                  : query.categoryId === c.id
+                    ? 'border-bronze bg-bronze/8 text-bronze'
+                    : 'border-parchment-300 text-ink-500 hover:border-ink-400'
               }`}
             >
               {c.name}
@@ -128,7 +136,7 @@ export default function ActivityList() {
                   <div className="p-5">
                     {/* Category + Status */}
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[11px] font-sans text-ink-400 tracking-[0.06em] uppercase">
+                      <span className="text-[11px] font-sans text-ink-400">
                         {act.categoryName || '未分类'}
                       </span>
                       <span className={`px-2 py-0.5 text-[11px] font-sans ${STATUS_COLOR[act.status] || 'text-ink-500 bg-parchment-200'}`}>

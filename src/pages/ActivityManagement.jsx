@@ -88,13 +88,13 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">活动名称</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动名称</label>
             <input value={form.title} onChange={update('title')} required
               className="auth-input !py-2" placeholder="请输入活动名称" />
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">活动分类</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动分类</label>
             <select value={form.categoryId} onChange={update('categoryId')} required
               className="w-full py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans focus:outline-none focus:border-bronze transition-colors duration-300 appearance-none cursor-pointer"
             >
@@ -104,38 +104,38 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">活动地点</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动地点</label>
             <input value={form.location} onChange={update('location')}
               className="auth-input !py-2" placeholder="活动举办地点" />
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">最大人数</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">最大人数</label>
             <input type="number" value={form.maxParticipants} onChange={update('maxParticipants')} min="0"
               className="auth-input !py-2" placeholder="0 表示不限人数" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">开始时间</label>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">开始时间</label>
               <input type="datetime-local" value={form.startTime} onChange={update('startTime')} required
                 className="auth-input !py-2" />
             </div>
             <div>
-              <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">结束时间</label>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">结束时间</label>
               <input type="datetime-local" value={form.endTime} onChange={update('endTime')} required
                 className="auth-input !py-2" />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">报名截止</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">报名截止</label>
             <input type="datetime-local" value={form.registrationDeadline} onChange={update('registrationDeadline')}
               className="auth-input !py-2" />
           </div>
 
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">活动详情</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动详情</label>
             <textarea value={form.description} onChange={update('description')} rows={4}
               className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
               placeholder="详细描述活动内容..." />
@@ -252,7 +252,7 @@ function CheckinPanel({ activityId, onClose }) {
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Code checkin */}
           <div>
-            <h4 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">验证码签到</h4>
+            <h4 className="text-[11px] font-sans text-ink-400 mb-3">验证码签到</h4>
             <form onSubmit={handleCodeCheckin} className="flex gap-2">
               <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="输入签到码"
                 className="flex-1 auth-input !py-2" />
@@ -264,7 +264,7 @@ function CheckinPanel({ activityId, onClose }) {
 
           {/* Student No checkin */}
           <div>
-            <h4 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">学号补签</h4>
+            <h4 className="text-[11px] font-sans text-ink-400 mb-3">学号补签</h4>
             <form onSubmit={handleStudentCheckin} className="flex gap-2">
               <input value={studentNo} onChange={(e) => setStudentNo(e.target.value)} placeholder="输入学号"
                 className="flex-1 auth-input !py-2" />
@@ -276,7 +276,7 @@ function CheckinPanel({ activityId, onClose }) {
 
           {/* Registration list */}
           <div>
-            <h4 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">报名列表</h4>
+            <h4 className="text-[11px] font-sans text-ink-400 mb-3">报名列表</h4>
             {regLoading ? (
               <div className="flex justify-center py-8"><Loader2 size={18} className="animate-spin text-bronze" /></div>
             ) : regs.length === 0 ? (

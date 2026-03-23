@@ -188,7 +188,7 @@ export default function Register() {
                 type="email"
                 value={form.email}
                 onChange={updateField('email')}
-                placeholder="your@email.com"
+                placeholder="请输入邮箱地址"
                 error={errors.email}
                 delay={1}
               />
@@ -255,7 +255,7 @@ export default function Register() {
                 delay={2}
               />
               <div>
-                <label className="block text-[12px] font-sans font-medium text-ink-500 tracking-[0.06em] uppercase mb-1">
+                <label className="block text-[12px] font-sans font-medium text-ink-500 mb-1">
                   性别
                 </label>
                 <motion.div
@@ -305,14 +305,24 @@ export default function Register() {
                   placeholder="选填"
                   delay={5}
                 />
-                <InputField
-                  label="入学年份"
-                  type="number"
-                  value={form.enrollmentYear}
-                  onChange={updateField('enrollmentYear')}
-                  placeholder="如 2024"
-                  delay={6}
-                />
+                <div>
+                  <label className="block text-[12px] font-sans font-medium text-ink-500 mb-1">入学年份</label>
+                  <motion.select
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.36 }}
+                    value={form.enrollmentYear}
+                    onChange={updateField('enrollmentYear')}
+                    className="auth-input !py-2 w-full"
+                  >
+                    <option value="">请选择</option>
+                    {[1, 2, 3, 4].map(i => {
+                      const y = new Date().getFullYear() - i
+                      const grades = ['大一', '大二', '大三', '大四']
+                      return <option key={y} value={y}>{y}（{grades[i - 1]}）</option>
+                    })}
+                  </motion.select>
+                </div>
               </div>
             </motion.div>
           )}

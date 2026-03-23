@@ -64,7 +64,7 @@ function FeedbackModal({ activityId, onClose, onSubmitted }) {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-3">评分</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-3">评分</label>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map(s => (
                 <button key={s} type="button" onClick={() => setRating(s)}
@@ -78,7 +78,7 @@ function FeedbackModal({ activityId, onClose, onSubmitted }) {
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-2">评价内容</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-2">评价内容</label>
             <textarea
               value={comment} onChange={(e) => setComment(e.target.value)}
               rows={3} placeholder="分享你的体验..."
@@ -224,7 +224,7 @@ export default function ActivityDetail() {
           <div className="p-6 lg:p-8">
             {/* Category + Status */}
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase">
+              <span className="text-[11px] font-sans text-ink-400">
                 {a.categoryName || '未分类'}
               </span>
               <span className={`px-2.5 py-0.5 text-[11px] font-sans ${STATUS_COLOR[a.status] || 'text-ink-500 bg-parchment-200'}`}>
@@ -259,7 +259,7 @@ export default function ActivityDetail() {
 
             {/* Description */}
             <div className="pt-5 border-t border-parchment-300/40">
-              <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">活动详情</h3>
+              <h3 className="text-[11px] font-sans text-ink-400 mb-3">活动详情</h3>
               <p className="text-[14px] font-sans text-ink-700 leading-relaxed whitespace-pre-wrap">
                 {a.description || '暂无详情'}
               </p>
@@ -302,7 +302,7 @@ export default function ActivityDetail() {
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             className="mt-5 bg-parchment-50 border border-parchment-300/50 p-6"
           >
-            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase mb-3">签到验证码</h3>
+            <h3 className="text-[11px] font-sans text-ink-400 mb-3">签到验证码</h3>
             <div className="flex items-center gap-3">
               <span className="font-display text-2xl text-bronze tracking-[0.15em] font-medium">
                 {checkinCode}
@@ -321,7 +321,7 @@ export default function ActivityDetail() {
         {/* Feedback section */}
         <div className="mt-5 bg-parchment-50 border border-parchment-300/50 p-6 lg:p-8">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[11px] font-sans text-ink-400 tracking-[0.1em] uppercase">活动评价</h3>
+            <h3 className="text-[11px] font-sans text-ink-400">活动评价</h3>
             {feedbackStats && (
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1">

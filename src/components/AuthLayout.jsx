@@ -180,7 +180,7 @@ export default function AuthLayout({ children, variant = 'login' }) {
               </h1>
             </Link>
             <div className="mt-4 mx-auto w-12 h-px bg-bronze/40" />
-            <p className="mt-4 font-body text-sm text-parchment-300/60 tracking-widest uppercase">
+            <p className="mt-4 font-body text-sm text-parchment-300/60 tracking-widest">
               {v.subtitle}
             </p>
           </motion.div>

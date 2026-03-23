@@ -88,7 +88,7 @@ export default function MyActivities() {
                   {reg.checkinCode && (
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <div className="text-right">
-                        <p className="text-[11px] font-sans text-ink-400 tracking-[0.06em] uppercase">签到码</p>
+                        <p className="text-[11px] font-sans text-ink-400">签到码</p>
                         <p className="font-display text-lg text-bronze tracking-[0.1em] font-medium">{reg.checkinCode}</p>
                       </div>
                       <button

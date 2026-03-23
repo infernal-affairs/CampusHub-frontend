@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Plus, Pen, ToggleLeft, ToggleRight, X, Tag } from 'lucide-react'
+import { Loader2, Plus, Pen, Trash2, ToggleLeft, ToggleRight, X, Tag } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 
@@ -51,17 +51,17 @@ function CategoryFormModal({ category, onClose, onSaved }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">分类名称</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">分类名称</label>
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required
               className="auth-input !py-2" placeholder="例如：学术讲座" />
           </div>
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">描述</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">描述</label>
             <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="auth-input !py-2" placeholder="简要描述" />
           </div>
           <div>
-            <label className="block text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase mb-1">排序</label>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">排序</label>
             <input type="number" value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
               className="auth-input !py-2" placeholder="越小越靠前" />
           </div>
@@ -104,10 +104,21 @@ export default function CategoryManagement() {
     setTimeout(() => setMsg({ text: '', type: '' }), 3000)
   }
 
+  const handleDelete = async (cat) => {
+    if (!window.confirm(`确定要删除分类「${cat.name}」吗？`)) return
+    setActionLoading(`del-${cat.id}`)
+    try {
+      const { data: res } = await activityApi.deleteCategory(cat.id)
+      if (res.code === 200) { showMsg('已删除'); fetchCategories() }
+      else showMsg(res.message, 'error')
+    } catch (e) { showMsg(e.response?.data?.message || '删除失败', 'error') }
+    finally { setActionLoading('') }
+  }
+
   const handleToggle = async (cat) => {
     setActionLoading(`toggle-${cat.id}`)
     try {
-      const { data: res } = await activityApi.toggleCategory(cat.id, !cat.enabled)
+      const { data: res } = await activityApi.toggleCategory(cat.id, cat.enabled !== 1)
       if (res.code === 200) { showMsg(cat.enabled ? '已禁用' : '已启用'); fetchCategories() }
       else showMsg(res.message, 'error')
     } catch (e) { showMsg(e.response?.data?.message || '操作失败', 'error') }
@@ -156,7 +167,7 @@ export default function CategoryManagement() {
           <div className="bg-parchment-50 border border-parchment-300/50 overflow-hidden">
             <div className="hidden md:grid grid-cols-[1fr_1fr_0.4fr_0.3fr_0.5fr] gap-4 px-6 py-3 border-b border-parchment-300/60 bg-parchment-100/50">
               {['名称', '描述', '排序', '状态', '操作'].map(h => (
-                <span key={h} className="text-[11px] font-sans text-ink-400 tracking-[0.08em] uppercase">{h}</span>
+                <span key={h} className="text-[11px] font-sans text-ink-400">{h}</span>
               ))}
             </div>
 
@@ -177,8 +188,8 @@ export default function CategoryManagement() {
                     <span className="text-[13px] font-sans text-ink-500">{cat.sortOrder}</span>
                   </div>
                   <div className="flex items-center">
-                    <span className={`px-2 py-0.5 text-[11px] font-sans ${cat.enabled !== false ? 'text-green-700 bg-green-50' : 'text-ink-400 bg-parchment-200'}`}>
-                      {cat.enabled !== false ? '启用' : '禁用'}
+                    <span className={`px-2 py-0.5 text-[11px] font-sans ${cat.enabled === 1 ? 'text-green-700 bg-green-50' : 'text-ink-400 bg-parchment-200'}`}>
+                      {cat.enabled === 1 ? '启用' : '禁用'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -190,7 +201,13 @@ export default function CategoryManagement() {
                       className="p-1.5 text-ink-400 hover:text-bronze transition-colors disabled:opacity-40" title="切换状态"
                     >
                       {actionLoading === `toggle-${cat.id}` ? <Loader2 size={13} className="animate-spin" /> :
-                        cat.enabled !== false ? <ToggleRight size={16} className="text-green-600" /> : <ToggleLeft size={16} />}
+                        cat.enabled === 1 ? <ToggleRight size={16} className="text-green-600" /> : <ToggleLeft size={16} />}
+                    </button>
+                    <button onClick={() => handleDelete(cat)}
+                      disabled={actionLoading === `del-${cat.id}`}
+                      className="p-1.5 text-ink-400 hover:text-red-500 transition-colors disabled:opacity-40" title="删除"
+                    >
+                      {actionLoading === `del-${cat.id}` ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                     </button>
                   </div>
                 </motion.div>
