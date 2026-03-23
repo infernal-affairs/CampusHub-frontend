@@ -131,8 +131,13 @@ export default function ActivityList() {
               >
                 <Link
                   to={`/dashboard/activities/${act.id}`}
-                  className="block bg-parchment-50 border border-parchment-300/50 hover:border-bronze/30 transition-all duration-300 group"
+                  className="block bg-parchment-50 border border-parchment-300/50 hover:border-bronze/30 transition-all duration-300 group overflow-hidden"
                 >
+                  {act.posterUrl && (
+                    <div className="w-full h-36 overflow-hidden">
+                      <img src={act.posterUrl} alt={act.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                  )}
                   <div className="p-5">
                     {/* Category + Status */}
                     <div className="flex items-center justify-between mb-3">

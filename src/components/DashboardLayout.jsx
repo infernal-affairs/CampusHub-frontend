@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket } from 'lucide-react'
+import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { notificationApi } from '../api/notification'
 
@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { path: '/dashboard/notifications', label: '消息通知', icon: Bell },
   { path: '/dashboard/activity-manage', label: '活动管理', icon: ClipboardList, role: 'ORGANIZER' },
   { path: '/dashboard/audit', label: '活动审核', icon: ShieldCheck, role: 'ADMIN' },
+  { path: '/dashboard/admin-activities', label: '活动管理', icon: ListChecks, role: 'ADMIN' },
   { path: '/dashboard/categories', label: '分类管理', icon: Tag, role: 'ADMIN' },
   { path: '/dashboard/users', label: '用户管理', icon: Users, role: 'ADMIN' },
   { path: '/dashboard/stats', label: '数据统计', icon: LayoutDashboard, role: 'ADMIN' },

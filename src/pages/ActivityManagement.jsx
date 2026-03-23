@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, Download, ClipboardCheck } from 'lucide-react'
+import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, Download, ClipboardCheck, ImagePlus } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 
@@ -39,9 +39,27 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
     startTime: formatDateInput(activity?.startTime) || '',
     endTime: formatDateInput(activity?.endTime) || '',
     registrationDeadline: formatDateInput(activity?.registrationDeadline) || '',
+    posterUrl: activity?.posterUrl || '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [uploading, setUploading] = useState(false)
+
+  const handlePosterUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setError('请上传图片文件'); return }
+    if (file.size > 10 * 1024 * 1024) { setError('图片大小不能超过10MB'); return }
+    setUploading(true)
+    setError('')
+    try {
+      const { data: res } = await activityApi.uploadPoster(file)
+      if (res.code === 200) {
+        setForm(prev => ({ ...prev, posterUrl: res.data.url }))
+      } else { setError(res.message) }
+    } catch (err) { setError('海报上传失败') }
+    finally { setUploading(false) }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -54,6 +72,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
         startTime: form.startTime ? new Date(form.startTime).toISOString() : null,
         endTime: form.endTime ? new Date(form.endTime).toISOString() : null,
         registrationDeadline: form.registrationDeadline ? new Date(form.registrationDeadline).toISOString() : null,
+        posterUrl: form.posterUrl || null,
       }
       const { data: res } = isEdit
         ? await activityApi.update(activity.id, payload)
@@ -132,6 +151,28 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
             <label className="block text-[11px] font-sans text-ink-400 mb-1">报名截止</label>
             <input type="datetime-local" value={form.registrationDeadline} onChange={update('registrationDeadline')}
               className="auth-input !py-2" />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动海报</label>
+            <div className="flex items-center gap-4">
+              {form.posterUrl ? (
+                <div className="relative w-24 h-24 border border-parchment-300/50 overflow-hidden">
+                  <img src={form.posterUrl} alt="海报" className="w-full h-full object-cover" />
+                  <button type="button" onClick={() => setForm(prev => ({ ...prev, posterUrl: '' }))}
+                    className="absolute top-0.5 right-0.5 w-5 h-5 flex items-center justify-center bg-ink-900/60 text-parchment-50 hover:bg-red-600 transition-colors">
+                    <X size={10} />
+                  </button>
+                </div>
+              ) : (
+                <label className="w-24 h-24 flex flex-col items-center justify-center border border-dashed border-parchment-400 text-ink-400 hover:text-bronze hover:border-bronze cursor-pointer transition-colors">
+                  {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
+                  <span className="text-[10px] mt-1">{uploading ? '上传中...' : '上传海报'}</span>
+                  <input type="file" accept="image/*" onChange={handlePosterUpload} className="hidden" disabled={uploading} />
+                </label>
+              )}
+              <p className="text-[11px] font-sans text-ink-400">支持 JPG/PNG，不超过 10MB</p>
+            </div>
           </div>
 
           <div>
@@ -461,9 +502,19 @@ export default function ActivityManagement() {
                         </>
                       )}
                       {['APPROVED', 'IN_PROGRESS', 'REGISTRATION_CLOSED'].includes(act.status) && (
-                        <button onClick={() => setCheckinTarget(act.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-bronze/40 text-bronze hover:bg-bronze/5 transition-all duration-300"
-                        ><ClipboardCheck size={12} />签到管理</button>
+                        <>
+                          <button onClick={() => setCheckinTarget(act.id)}
+                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-bronze/40 text-bronze hover:bg-bronze/5 transition-all duration-300"
+                          ><ClipboardCheck size={12} />签到管理</button>
+                          <button onClick={() => handleWithdraw(act.id)} disabled={actionLoading === `withdraw-${act.id}`}
+                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-orange-200 text-orange-500 hover:bg-orange-50 transition-all duration-300 disabled:opacity-40"
+                          >{actionLoading === `withdraw-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}下架</button>
+                        </>
+                      )}
+                      {['FINISHED', 'CANCELLED'].includes(act.status) && (
+                        <button onClick={() => handleDelete(act.id)} disabled={actionLoading === `delete-${act.id}`}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-red-200 text-red-500 hover:bg-red-50 transition-all duration-300 disabled:opacity-40"
+                        ><Trash2 size={12} />删除</button>
                       )}
                     </div>
                   </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X } from 'lucide-react'
+import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X, Download } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 import { storage } from '../utils/storage'
@@ -107,6 +107,7 @@ export default function ActivityDetail() {
   const [showFeedback, setShowFeedback] = useState(false)
   const [checkinCode, setCheckinCode] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const user = storage.getUser()
 
@@ -177,6 +178,169 @@ export default function ActivityDetail() {
     }
   }
 
+  const exportPoster = async (act) => {
+    setExporting(true)
+    try {
+      const W = 800, H = 1120
+      const canvas = document.createElement('canvas')
+      canvas.width = W
+      canvas.height = H
+      const ctx = canvas.getContext('2d')
+
+      // Draw background image or fallback gradient
+      if (act.posterUrl) {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        await new Promise((resolve, reject) => {
+          img.onload = resolve
+          img.onerror = reject
+          img.src = act.posterUrl
+        })
+        ctx.drawImage(img, 0, 0, W, H)
+        // Dark overlay for readability
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'
+        ctx.fillRect(0, 0, W, H)
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, H)
+        grad.addColorStop(0, '#1a1a2e')
+        grad.addColorStop(1, '#16213e')
+        ctx.fillStyle = grad
+        ctx.fillRect(0, 0, W, H)
+      }
+
+      // Decorative border
+      ctx.strokeStyle = 'rgba(205,175,125,0.6)'
+      ctx.lineWidth = 2
+      ctx.strokeRect(30, 30, W - 60, H - 60)
+      ctx.strokeRect(36, 36, W - 72, H - 72)
+
+      // Top label
+      ctx.fillStyle = 'rgba(205,175,125,0.9)'
+      ctx.font = '600 16px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('—— 活 动 通 知 ——', W / 2, 80)
+
+      // Title
+      ctx.fillStyle = '#FFFFFF'
+      ctx.font = '700 32px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+      ctx.textAlign = 'center'
+      const titleLines = wrapText(ctx, act.title, W - 140, 32)
+      let ty = 140
+      titleLines.forEach(line => { ctx.fillText(line, W / 2, ty); ty += 44 })
+
+      // Divider
+      ty += 10
+      ctx.strokeStyle = 'rgba(205,175,125,0.5)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(100, ty)
+      ctx.lineTo(W - 100, ty)
+      ctx.stroke()
+      ty += 30
+
+      // Content area with horizontal lines (letter style)
+      const fmtDate = (s) => s ? new Date(s).toLocaleString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'
+
+      const infoItems = [
+        ['举办单位', act.department || '校园活动组织方'],
+        ['活动时间', `${fmtDate(act.startTime)} 至 ${fmtDate(act.endTime)}`],
+        ['活动地点', act.location || '待定'],
+        ['活动分类', act.categoryName || '综合活动'],
+        ['报名人数', `${act.currentParticipants || 0}${act.maxParticipants > 0 ? ' / ' + act.maxParticipants : ''} 人`],
+      ]
+
+      ctx.textAlign = 'left'
+      ctx.font = '400 17px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+
+      infoItems.forEach(([label, value]) => {
+        // Horizontal letter line
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.moveTo(70, ty + 6)
+        ctx.lineTo(W - 70, ty + 6)
+        ctx.stroke()
+
+        ctx.fillStyle = 'rgba(205,175,125,0.9)'
+        ctx.font = '600 15px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+        ctx.fillText(label, 80, ty)
+
+        ctx.fillStyle = '#FFFFFF'
+        ctx.font = '400 15px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+        const valLines = wrapText(ctx, value, W - 260, 15)
+        valLines.forEach((vl, vi) => { ctx.fillText(vl, 200, ty + vi * 22); })
+        ty += Math.max(valLines.length * 22, 22) + 16
+      })
+
+      // Description section
+      ty += 10
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(70, ty)
+      ctx.lineTo(W - 70, ty)
+      ctx.stroke()
+      ty += 25
+
+      ctx.fillStyle = 'rgba(205,175,125,0.9)'
+      ctx.font = '600 15px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+      ctx.fillText('活动简介', 80, ty)
+      ty += 28
+
+      if (act.description) {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'
+        ctx.font = '400 14px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+        const descLines = wrapText(ctx, act.description.substring(0, 300), W - 160, 14)
+        descLines.slice(0, 8).forEach(line => {
+          // Letter line behind text
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)'
+          ctx.beginPath()
+          ctx.moveTo(70, ty + 4)
+          ctx.lineTo(W - 70, ty + 4)
+          ctx.stroke()
+          ctx.fillText(line, 80, ty)
+          ty += 24
+        })
+      }
+
+      // Call to action
+      ty = Math.max(ty + 30, H - 130)
+      ctx.fillStyle = 'rgba(205,175,125,0.9)'
+      ctx.font = '600 20px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('欢迎同学们踊跃参与！', W / 2, ty)
+
+      // Footer
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'
+      ctx.font = '400 12px "Noto Sans SC", "Microsoft YaHei", sans-serif'
+      ctx.fillText('CampusHub 校园活动管理平台', W / 2, H - 50)
+
+      // Download
+      const link = document.createElement('a')
+      link.download = `活动海报_${act.title}.png`
+      link.href = canvas.toDataURL('image/png')
+      link.click()
+    } catch (err) {
+      console.error('Export poster failed:', err)
+      showMsg('海报导出失败', 'error')
+    } finally { setExporting(false) }
+  }
+
+  function wrapText(ctx, text, maxWidth, fontSize) {
+    const lines = []
+    let line = ''
+    for (const ch of text) {
+      if (ch === '\n') { lines.push(line); line = ''; continue }
+      const testLine = line + ch
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        lines.push(line)
+        line = ch
+      } else { line = testLine }
+    }
+    if (line) lines.push(line)
+    return lines
+  }
+
   if (loading) {
     return (
       <DashboardLayout>
@@ -221,6 +385,13 @@ export default function ActivityDetail() {
 
         {/* Main card */}
         <div className="bg-parchment-50 border border-parchment-300/50">
+          {/* Poster image */}
+          {a.posterUrl && (
+            <div className="w-full h-48 sm:h-64 lg:h-72 overflow-hidden">
+              <img src={a.posterUrl} alt={a.title} className="w-full h-full object-cover" />
+            </div>
+          )}
+
           <div className="p-6 lg:p-8">
             {/* Category + Status */}
             <div className="flex items-center justify-between mb-4">
@@ -294,6 +465,15 @@ export default function ActivityDetail() {
               <Star size={13} />
               评价活动
             </button>
+
+            {(checkinCode || (user?.roles?.includes('ORGANIZER') && a.creatorId === user?.id)) && (
+              <button onClick={() => exportPoster(a)} disabled={exporting}
+                className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-bronze/40 text-bronze hover:bg-bronze/5 transition-all duration-300 disabled:opacity-40"
+              >
+                {exporting ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+                导出活动海报
+              </button>
+            )}
           </div>
         </div>
 

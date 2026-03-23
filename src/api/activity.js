@@ -29,10 +29,13 @@ export const activityApi = {
   getFeedback: (id) => api.get(`/activities/${id}/feedback`),
   getFeedbackStats: (id) => api.get(`/activities/${id}/feedback/stats`),
 
-  // 管理员审核
+  // 管理员
+  listAllAdmin: () => api.get('/admin/activities'),
   listPending: () => api.get('/admin/activities/pending'),
   approve: (id) => api.put(`/admin/activities/${id}/approve`),
   reject: (id, reason) => api.put(`/admin/activities/${id}/reject`, { reason }),
+  forceWithdraw: (id) => api.put(`/admin/activities/${id}/force-withdraw`),
+  adminDelete: (id) => api.delete(`/admin/activities/${id}`),
 
   // 分类
   listCategories: () => api.get('/categories'),
@@ -40,6 +43,13 @@ export const activityApi = {
   updateCategory: (id, data) => api.put(`/categories/${id}`, data),
   toggleCategory: (id, enabled) => api.put(`/categories/${id}/status`, null, { params: { enabled: enabled ? 1 : 0 } }),
   deleteCategory: (id) => api.delete(`/categories/${id}`),
+
+  // 文件上传
+  uploadPoster: (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post('/files/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
 
   // 导出
   exportRegistrations: (id) => api.get(`/export/activities/${id}/registrations`, { responseType: 'blob' }),

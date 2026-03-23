@@ -13,6 +13,7 @@ import CategoryManagement from './pages/CategoryManagement'
 import Announcements from './pages/Announcements'
 import Notifications from './pages/Notifications'
 import AdminDashboard from './pages/AdminDashboard'
+import AdminActivityManagement from './pages/AdminActivityManagement'
 import { storage } from './utils/storage'
 
 function RequireAuth({ children }) {
@@ -45,6 +46,7 @@ export default function App() {
 
         <Route path="/dashboard/activity-manage" element={<RequireAuth><RequireRole role="ORGANIZER"><ActivityManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/audit" element={<RequireAuth><RequireRole role="ADMIN"><AdminAudit /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/admin-activities" element={<RequireAuth><RequireRole role="ADMIN"><AdminActivityManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/categories" element={<RequireAuth><RequireRole role="ADMIN"><CategoryManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/users" element={<RequireAuth><RequireRole role="ADMIN"><UserManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/stats" element={<RequireAuth><RequireRole role="ADMIN"><AdminDashboard /></RequireRole></RequireAuth>} />
