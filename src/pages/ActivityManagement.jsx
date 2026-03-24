@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, Download, ClipboardCheck, ImagePlus } from 'lucide-react'
+import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, Download, ClipboardCheck, ImagePlus, HelpCircle } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 
@@ -40,6 +40,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
     endTime: formatDateInput(activity?.endTime) || '',
     registrationDeadline: formatDateInput(activity?.registrationDeadline) || '',
     posterUrl: activity?.posterUrl || '',
+    questions: activity?.questions?.map(q => q.questionText) || [],
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -73,6 +74,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
         endTime: form.endTime ? new Date(form.endTime).toISOString() : null,
         registrationDeadline: form.registrationDeadline ? new Date(form.registrationDeadline).toISOString() : null,
         posterUrl: form.posterUrl || null,
+        questions: form.questions.filter(q => q.trim()),
       }
       const { data: res } = isEdit
         ? await activityApi.update(activity.id, payload)
@@ -180,6 +182,39 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
             <textarea value={form.description} onChange={update('description')} rows={4}
               className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
               placeholder="详细描述活动内容..." />
+          </div>
+
+          {/* 报名筛选问题 */}
+          <div>
+            <label className="block text-[11px] font-sans text-ink-400 mb-1 flex items-center gap-1">
+              <HelpCircle size={12} /> 报名筛选问题（可选）
+            </label>
+            <p className="text-[11px] font-sans text-ink-400 mb-2">设置后，报名者需回答这些问题，您可在报名审核中查看回答</p>
+            {form.questions.map((q, i) => (
+              <div key={i} className="flex items-center gap-2 mb-2">
+                <span className="text-[11px] font-sans text-ink-400 w-4 text-right">{i + 1}.</span>
+                <input
+                  value={q}
+                  onChange={(e) => {
+                    const qs = [...form.questions]
+                    qs[i] = e.target.value
+                    setForm({ ...form, questions: qs })
+                  }}
+                  className="auth-input !py-1.5 flex-1"
+                  placeholder={`问题 ${i + 1}`}
+                />
+                <button type="button" onClick={() => {
+                  const qs = form.questions.filter((_, j) => j !== i)
+                  setForm({ ...form, questions: qs })
+                }} className="text-ink-400 hover:text-red-500 transition-colors">
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
+            <button type="button" onClick={() => setForm({ ...form, questions: [...form.questions, ''] })}
+              className="text-[12px] font-sans text-bronze hover:text-bronze/80 transition-colors flex items-center gap-1 mt-1">
+              <Plus size={12} /> 添加问题
+            </button>
           </div>
 
           {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}

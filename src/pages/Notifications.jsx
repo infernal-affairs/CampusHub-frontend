@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Bell, CheckCheck, Circle, Mail, MailOpen } from 'lucide-react'
+import { Loader2, Bell, CheckCheck, Circle, Mail, MailOpen, X } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { notificationApi } from '../api/notification'
 
@@ -20,6 +20,7 @@ export default function Notifications() {
   const [loading, setLoading] = useState(true)
   const [unreadCount, setUnreadCount] = useState(0)
   const [actionLoading, setActionLoading] = useState('')
+  const [viewNotif, setViewNotif] = useState(null)
 
   const fetchData = async () => {
     try {
@@ -45,6 +46,16 @@ export default function Notifications() {
       if (res.code === 200) fetchData()
     } catch (e) { /* ignore */ }
     finally { setActionLoading('') }
+  }
+
+  const handleView = async (n) => {
+    setViewNotif(n)
+    if (!n.isRead) {
+      try {
+        await notificationApi.markRead(n.id)
+        fetchData()
+      } catch (e) { /* ignore */ }
+    }
   }
 
   const handleMarkAllRead = async () => {
@@ -96,9 +107,10 @@ export default function Notifications() {
               <motion.div key={n.id}
                 initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: idx * 0.03 }}
-                className={`bg-parchment-50 border transition-all duration-300 ${
+                className={`bg-parchment-50 border transition-all duration-300 cursor-pointer hover:shadow-sm ${
                   n.isRead ? 'border-parchment-300/50' : 'border-bronze/20 bg-bronze/[0.02]'
                 }`}
+                onClick={() => handleView(n)}
               >
                 <div className="p-4 flex items-start gap-3">
                   {/* Icon */}
@@ -143,6 +155,45 @@ export default function Notifications() {
           </div>
         )}
       </div>
+      {/* Detail modal */}
+      <AnimatePresence>
+        {viewNotif && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-ink-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
+            onClick={() => setViewNotif(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="bg-parchment-50 w-full max-w-[480px] p-8 shadow-xl relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button onClick={() => setViewNotif(null)} className="absolute top-4 right-4 text-ink-400 hover:text-ink-700 transition-colors">
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-2 mb-1">
+                <MailOpen size={16} className="text-bronze" />
+                <span className="text-[11px] font-sans text-ink-400">消息详情</span>
+              </div>
+              <h3 className="font-display text-xl text-ink-900 mb-1">{viewNotif.title || '系统通知'}</h3>
+              <div className="w-8 h-px bg-bronze/40 mb-5" />
+
+              <p className="text-[14px] font-sans text-ink-700 leading-relaxed whitespace-pre-wrap">
+                {viewNotif.content || viewNotif.message || ''}
+              </p>
+
+              <div className="mt-6 pt-4 border-t border-parchment-300/40 flex items-center justify-between">
+                <span className="text-[11px] font-sans text-ink-400">{formatDate(viewNotif.createdAt)}</span>
+                <span className="text-[11px] font-sans text-green-600 flex items-center gap-1">
+                  <CheckCheck size={12} /> 已读
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </DashboardLayout>
   )
 }

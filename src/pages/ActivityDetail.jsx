@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X, Download } from 'lucide-react'
+import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X, Download, HelpCircle } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 import { storage } from '../utils/storage'
@@ -108,6 +108,9 @@ export default function ActivityDetail() {
   const [checkinCode, setCheckinCode] = useState(null)
   const [copied, setCopied] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [showRegModal, setShowRegModal] = useState(false)
+  const [regAnswers, setRegAnswers] = useState({})
+  const [regStatus, setRegStatus] = useState(null)
 
   const user = storage.getUser()
 
@@ -130,14 +133,25 @@ export default function ActivityDetail() {
     } catch (e) { /* ignore */ }
   }
 
-  const fetchCheckinCode = async () => {
+  const fetchRegStatus = async () => {
     try {
-      const { data: res } = await activityApi.getCheckinCode(id)
-      if (res.code === 200) setCheckinCode(res.data)
+      const { data: res } = await activityApi.getMyRegistrations()
+      if (res.code === 200) {
+        const myReg = (res.data || []).find(r => String(r.activityId) === String(id))
+        if (myReg) {
+          setRegStatus(myReg.status)
+          if (myReg.status === 'REGISTERED') {
+            setCheckinCode(myReg.checkinCode)
+          }
+        } else {
+          setRegStatus(null)
+          setCheckinCode(null)
+        }
+      }
     } catch (e) { /* not registered */ }
   }
 
-  useEffect(() => { fetchActivity(); fetchFeedback(); fetchCheckinCode() }, [id])
+  useEffect(() => { fetchActivity(); fetchFeedback(); fetchRegStatus() }, [id])
 
   const showMsg = (text, type = 'success') => {
     setMsg({ text, type })
@@ -145,12 +159,22 @@ export default function ActivityDetail() {
   }
 
   const handleRegister = async () => {
+    // If activity has questions, show modal first
+    if (activity?.questions?.length > 0 && !showRegModal) {
+      setRegAnswers({})
+      setShowRegModal(true)
+      return
+    }
     setRegLoading(true)
     try {
-      const { data: res } = await activityApi.register(id)
+      const payload = activity?.questions?.length > 0
+        ? { answers: activity.questions.map(q => ({ questionId: q.id, answerText: regAnswers[q.id] || '' })) }
+        : null
+      const { data: res } = await activityApi.register(id, payload)
       if (res.code === 200) {
-        showMsg('报名成功！')
-        setCheckinCode(res.data?.checkinCode)
+        showMsg('报名已提交，请等待组织者审核')
+        setRegStatus('PENDING_REVIEW')
+        setShowRegModal(false)
         fetchActivity()
       } else showMsg(res.message, 'error')
     } catch (e) { showMsg(e.response?.data?.message || '报名失败', 'error') }
@@ -164,6 +188,7 @@ export default function ActivityDetail() {
       if (res.code === 200) {
         showMsg('已取消报名')
         setCheckinCode(null)
+        setRegStatus(null)
         fetchActivity()
       } else showMsg(res.message, 'error')
     } catch (e) { showMsg(e.response?.data?.message || '操作失败', 'error') }
@@ -441,13 +466,25 @@ export default function ActivityDetail() {
           <div className="px-6 lg:px-8 py-4 border-t border-parchment-300/40 bg-parchment-100/30 flex flex-wrap items-center gap-3">
             {a.status === 'APPROVED' && (
               <>
-                {checkinCode ? (
+                {regStatus === 'REGISTERED' ? (
                   <button onClick={handleCancel} disabled={regLoading}
                     className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-300 disabled:opacity-40"
                   >
                     {regLoading && <Loader2 size={13} className="animate-spin" />}
                     取消报名
                   </button>
+                ) : regStatus === 'PENDING_REVIEW' ? (
+                  <>
+                    <span className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans text-yellow-600 bg-yellow-50 border border-yellow-200">
+                      <Clock size={13} /> 报名审核中
+                    </span>
+                    <button onClick={handleCancel} disabled={regLoading}
+                      className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-300 disabled:opacity-40"
+                    >
+                      {regLoading && <Loader2 size={13} className="animate-spin" />}
+                      撤回报名
+                    </button>
+                  </>
                 ) : (
                   <button onClick={handleRegister} disabled={regLoading}
                     className="flex items-center gap-1.5 px-5 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors duration-300 disabled:opacity-40"
@@ -540,6 +577,55 @@ export default function ActivityDetail() {
           )}
         </div>
       </div>
+
+      {/* Registration questions modal */}
+      <AnimatePresence>
+        {showRegModal && activity?.questions?.length > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-ink-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
+            onClick={() => setShowRegModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              className="bg-parchment-50 w-full max-w-[480px] max-h-[80vh] overflow-y-auto p-8 shadow-xl relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button onClick={() => setShowRegModal(false)} className="absolute top-4 right-4 text-ink-400 hover:text-ink-700 transition-colors">
+                <X size={18} />
+              </button>
+              <h3 className="font-display text-xl text-ink-900 mb-1 flex items-center gap-2">
+                <HelpCircle size={18} className="text-bronze" /> 报名问题
+              </h3>
+              <p className="text-[12px] font-sans text-ink-400 mb-5">请回答以下问题以完成报名</p>
+              <div className="space-y-4">
+                {activity.questions.map((q, i) => (
+                  <div key={q.id}>
+                    <label className="block text-[13px] font-sans text-ink-700 mb-1">
+                      {i + 1}. {q.questionText}
+                      {q.required === 1 && <span className="text-red-500 ml-0.5">*</span>}
+                    </label>
+                    <textarea
+                      value={regAnswers[q.id] || ''}
+                      onChange={(e) => setRegAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
+                      rows={2}
+                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+                      placeholder="请输入您的回答..."
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="pt-5">
+                <button onClick={handleRegister} disabled={regLoading}
+                  className="w-full py-2.5 text-[13px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors duration-300 disabled:opacity-40 flex items-center justify-center gap-2">
+                  {regLoading && <Loader2 size={14} className="animate-spin" />}
+                  {regLoading ? '提交中...' : '提交并报名'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Feedback modal */}
       <AnimatePresence>

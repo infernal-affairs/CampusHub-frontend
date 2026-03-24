@@ -132,7 +132,11 @@ export default function Announcements() {
     finally { setLoading(false) }
   }
 
-  useEffect(() => { fetchAnnouncements() }, [])
+  useEffect(() => {
+    fetchAnnouncements().then(() => {
+      announcementApi.markAllRead().catch(() => {})
+    })
+  }, [])
 
   const showMsg = (text, type = 'success') => {
     setMsg({ text, type })

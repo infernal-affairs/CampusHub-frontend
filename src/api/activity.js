@@ -14,11 +14,15 @@ export const activityApi = {
   getMyActivities: () => api.get('/activities/my'),
 
   // 报名
-  register: (id) => api.post(`/activities/${id}/register`),
+  register: (id, data) => api.post(`/activities/${id}/register`, data || {}),
   cancelRegister: (id) => api.delete(`/activities/${id}/register`),
   getRegistrations: (id) => api.get(`/activities/${id}/registrations`),
   getCheckinCode: (id) => api.get(`/activities/${id}/checkin-code`),
   getMyRegistrations: () => api.get('/activities/my-registrations'),
+
+  // 报名审核
+  approveRegistration: (regId) => api.put(`/activities/registrations/${regId}/approve`),
+  rejectRegistration: (regId) => api.put(`/activities/registrations/${regId}/reject`),
 
   // 签到
   checkinByCode: (id, code) => api.post(`/activities/${id}/checkin/code`, { code }),

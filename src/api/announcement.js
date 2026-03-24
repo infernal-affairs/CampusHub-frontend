@@ -7,4 +7,7 @@ export const announcementApi = {
   update: (id, data) => api.put(`/announcements/${id}`, data),
   updateStatus: (id, status) => api.put(`/announcements/${id}/status`, null, { params: { status } }),
   remove: (id) => api.delete(`/announcements/${id}`),
+  unreadCount: () => api.get('/announcements/unread-count'),
+  markRead: (id) => api.put(`/announcements/${id}/read`),
+  markAllRead: () => api.put('/announcements/read-all'),
 }

@@ -77,15 +77,20 @@ export default function MyActivities() {
                         {formatDate(reg.registeredAt)}
                       </span>
                       <span className={`px-2 py-0.5 text-[11px] font-sans ${
-                        reg.status === 'REGISTERED' ? 'text-green-700 bg-green-50' : 'text-ink-500 bg-parchment-200'
+                        reg.status === 'REGISTERED' ? 'text-green-700 bg-green-50' :
+                        reg.status === 'PENDING_REVIEW' ? 'text-yellow-600 bg-yellow-50' :
+                        reg.status === 'REJECTED' ? 'text-red-600 bg-red-50' :
+                        'text-ink-500 bg-parchment-200'
                       }`}>
-                        {reg.status === 'REGISTERED' ? '已报名' : reg.status}
+                        {reg.status === 'REGISTERED' ? '已通过' :
+                         reg.status === 'PENDING_REVIEW' ? '待审核' :
+                         reg.status === 'REJECTED' ? '未通过' : reg.status}
                       </span>
                     </div>
                   </div>
 
                   {/* Checkin code */}
-                  {reg.checkinCode && (
+                  {reg.status === 'REGISTERED' && reg.checkinCode && (
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <div className="text-right">
                         <p className="text-[11px] font-sans text-ink-400">签到码</p>

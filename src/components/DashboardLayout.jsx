@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks } from 'lucide-react'
+import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { notificationApi } from '../api/notification'
+import { announcementApi } from '../api/announcement'
 
 const NAV_ITEMS = [
   { path: '/dashboard/profile', label: '个人资料', icon: User },
@@ -12,6 +13,7 @@ const NAV_ITEMS = [
   { path: '/dashboard/announcements', label: '系统公告', icon: Megaphone },
   { path: '/dashboard/notifications', label: '消息通知', icon: Bell },
   { path: '/dashboard/activity-manage', label: '活动管理', icon: ClipboardList, role: 'ORGANIZER' },
+  { path: '/dashboard/registration-review', label: '报名审核', icon: UserCheck, role: 'ORGANIZER' },
   { path: '/dashboard/audit', label: '活动审核', icon: ShieldCheck, role: 'ADMIN' },
   { path: '/dashboard/admin-activities', label: '活动管理', icon: ListChecks, role: 'ADMIN' },
   { path: '/dashboard/categories', label: '分类管理', icon: Tag, role: 'ADMIN' },
@@ -27,6 +29,46 @@ export default function DashboardLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+
+  const [unreadNotif, setUnreadNotif] = useState(0)
+  const [unreadAnnounce, setUnreadAnnounce] = useState(0)
+  const [dotBadges, setDotBadges] = useState({})
+
+  const fetchUnreadCounts = useCallback(async () => {
+    try {
+      const [nRes, aRes, bRes] = await Promise.all([
+        notificationApi.unreadCount(),
+        announcementApi.unreadCount(),
+        notificationApi.badges(),
+      ])
+      if (nRes.data?.code === 200) {
+        const d = nRes.data.data
+        setUnreadNotif(typeof d === 'number' ? d : (d?.unreadCount || 0))
+      }
+      if (aRes.data?.code === 200) {
+        const d = aRes.data.data
+        setUnreadAnnounce(typeof d === 'number' ? d : (d?.unreadCount || 0))
+      }
+      if (bRes.data?.code === 200) {
+        const b = bRes.data.data || {}
+        const dots = {}
+        if (b.pendingAudit) dots['/dashboard/audit'] = true
+        if (b.pendingRegistrations) dots['/dashboard/registration-review'] = true
+        setDotBadges(dots)
+      }
+    } catch (e) { /* ignore */ }
+  }, [])
+
+  useEffect(() => {
+    fetchUnreadCounts()
+    const timer = setInterval(fetchUnreadCounts, 30000)
+    return () => clearInterval(timer)
+  }, [fetchUnreadCounts])
+
+  const badgeMap = {
+    '/dashboard/notifications': unreadNotif,
+    '/dashboard/announcements': unreadAnnounce,
+  }
 
   const visibleNav = NAV_ITEMS.filter(item => !item.role || roles.includes(item.role))
 
@@ -53,8 +95,8 @@ export default function DashboardLayout({ children }) {
       {/* Sidebar */}
       <aside
         className={`
-          fixed lg:static inset-y-0 left-0 z-50
-          flex flex-col bg-ink-900
+          fixed lg:sticky inset-y-0 left-0 z-50 top-0
+          flex flex-col bg-ink-900 h-screen
           transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]
           ${collapsed ? 'w-[72px]' : 'w-[220px]'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
@@ -74,7 +116,7 @@ export default function DashboardLayout({ children }) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 py-6">
+        <nav className="flex-1 py-6 overflow-y-auto">
           {visibleNav.map((item) => {
             const Icon = item.icon
             const active = location.pathname === item.path
@@ -93,9 +135,25 @@ export default function DashboardLayout({ children }) {
                   }
                 `}
               >
-                <Icon size={18} strokeWidth={1.5} className="flex-shrink-0" />
+                <div className="relative flex-shrink-0">
+                  <Icon size={18} strokeWidth={1.5} />
+                  {(badgeMap[item.path] || 0) > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 w-[8px] h-[8px] bg-red-500 rounded-full ring-2 ring-ink-900" />
+                  )}
+                  {dotBadges[item.path] && !(badgeMap[item.path] > 0) && (
+                    <span className="absolute -top-1 -right-1 w-[7px] h-[7px] bg-amber-400 rounded-full ring-2 ring-ink-900 animate-pulse" />
+                  )}
+                </div>
                 {!collapsed && (
-                  <span className="text-[13px] font-sans tracking-wide">{item.label}</span>
+                  <span className="text-[13px] font-sans tracking-wide flex-1">{item.label}</span>
+                )}
+                {!collapsed && (badgeMap[item.path] || 0) > 0 && (
+                  <span className="ml-auto min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-sans font-medium text-white bg-red-500 rounded-full px-1">
+                    {badgeMap[item.path] > 99 ? '99+' : badgeMap[item.path]}
+                  </span>
+                )}
+                {!collapsed && dotBadges[item.path] && !(badgeMap[item.path] > 0) && (
+                  <span className="ml-auto w-[6px] h-[6px] bg-amber-400 rounded-full animate-pulse" />
                 )}
               </Link>
             )
@@ -103,7 +161,7 @@ export default function DashboardLayout({ children }) {
         </nav>
 
         {/* Bottom */}
-        <div className="border-t border-ink-800">
+        <div className="border-t border-ink-800 flex-shrink-0">
           {/* Collapse toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
