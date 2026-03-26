@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck } from 'lucide-react'
+import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { notificationApi } from '../api/notification'
 import { announcementApi } from '../api/announcement'
@@ -14,6 +14,8 @@ const NAV_ITEMS = [
   { path: '/dashboard/notifications', label: '消息通知', icon: Bell },
   { path: '/dashboard/activity-manage', label: '活动管理', icon: ClipboardList, role: 'ORGANIZER' },
   { path: '/dashboard/registration-review', label: '报名审核', icon: UserCheck, role: 'ORGANIZER' },
+  { path: '/dashboard/checkin-manage', label: '签到管理', icon: ClipboardCheck, role: 'ORGANIZER' },
+  { path: '/dashboard/organizer-stats', label: '数据看板', icon: LayoutDashboard, role: 'ORGANIZER' },
   { path: '/dashboard/audit', label: '活动审核', icon: ShieldCheck, role: 'ADMIN' },
   { path: '/dashboard/admin-activities', label: '活动管理', icon: ListChecks, role: 'ADMIN' },
   { path: '/dashboard/categories', label: '分类管理', icon: Tag, role: 'ADMIN' },
@@ -62,7 +64,31 @@ export default function DashboardLayout({ children }) {
   useEffect(() => {
     fetchUnreadCounts()
     const timer = setInterval(fetchUnreadCounts, 30000)
-    return () => clearInterval(timer)
+
+    const handleBadgeUpdate = (e) => {
+      const { type, delta, value } = e.detail || {}
+      if (type === 'notification') {
+        if (value !== undefined) setUnreadNotif(Math.max(0, value))
+        else if (delta) setUnreadNotif(prev => Math.max(0, prev + delta))
+      } else if (type === 'announcement') {
+        if (value !== undefined) setUnreadAnnounce(Math.max(0, value))
+        else if (delta) setUnreadAnnounce(prev => Math.max(0, prev + delta))
+      } else if (type === 'dot') {
+        const { path, show } = e.detail
+        setDotBadges(prev => {
+          const next = { ...prev }
+          if (show) next[path] = true
+          else delete next[path]
+          return next
+        })
+      }
+    }
+    window.addEventListener('badge:update', handleBadgeUpdate)
+
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('badge:update', handleBadgeUpdate)
+    }
   }, [fetchUnreadCounts])
 
   const badgeMap = {
@@ -141,7 +167,7 @@ export default function DashboardLayout({ children }) {
                     <span className="absolute -top-1.5 -right-1.5 w-[8px] h-[8px] bg-red-500 rounded-full ring-2 ring-ink-900" />
                   )}
                   {dotBadges[item.path] && !(badgeMap[item.path] > 0) && (
-                    <span className="absolute -top-1 -right-1 w-[7px] h-[7px] bg-amber-400 rounded-full ring-2 ring-ink-900 animate-pulse" />
+                    <span className="absolute -top-1.5 -right-1.5 w-[8px] h-[8px] bg-red-500 rounded-full ring-2 ring-ink-900" />
                   )}
                 </div>
                 {!collapsed && (
@@ -153,7 +179,7 @@ export default function DashboardLayout({ children }) {
                   </span>
                 )}
                 {!collapsed && dotBadges[item.path] && !(badgeMap[item.path] > 0) && (
-                  <span className="ml-auto w-[6px] h-[6px] bg-amber-400 rounded-full animate-pulse" />
+                  <span className="ml-auto w-[7px] h-[7px] bg-red-500 rounded-full" />
                 )}
               </Link>
             )

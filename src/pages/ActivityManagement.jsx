@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, Download, ClipboardCheck, ImagePlus, HelpCircle } from 'lucide-react'
+import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, ImagePlus, HelpCircle } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 
@@ -231,163 +231,12 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
   )
 }
 
-function CheckinPanel({ activityId, onClose }) {
-  const [studentNo, setStudentNo] = useState('')
-  const [code, setCode] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [msg, setMsg] = useState({ text: '', type: '' })
-  const [regs, setRegs] = useState([])
-  const [regLoading, setRegLoading] = useState(true)
-
-  const fetchRegs = async () => {
-    try {
-      const { data: res } = await activityApi.getRegistrations(activityId)
-      if (res.code === 200) setRegs(res.data || [])
-    } catch (e) { /* ignore */ }
-    finally { setRegLoading(false) }
-  }
-
-  useEffect(() => { fetchRegs() }, [activityId])
-
-  const showMsg = (text, type = 'success') => {
-    setMsg({ text, type })
-    setTimeout(() => setMsg({ text: '', type: '' }), 3000)
-  }
-
-  const handleCodeCheckin = async (e) => {
-    e.preventDefault()
-    if (!code) return
-    setLoading(true)
-    try {
-      const { data: res } = await activityApi.checkinByCode(activityId, code)
-      if (res.code === 200) { showMsg('签到成功！'); setCode(''); fetchRegs() }
-      else showMsg(res.message, 'error')
-    } catch (err) { showMsg(err.response?.data?.message || '签到失败', 'error') }
-    finally { setLoading(false) }
-  }
-
-  const handleStudentCheckin = async (e) => {
-    e.preventDefault()
-    if (!studentNo) return
-    setLoading(true)
-    try {
-      const { data: res } = await activityApi.checkinByStudentNo(activityId, studentNo)
-      if (res.code === 200) { showMsg('签到成功！'); setStudentNo(''); fetchRegs() }
-      else showMsg(res.message, 'error')
-    } catch (err) { showMsg(err.response?.data?.message || '签到失败', 'error') }
-    finally { setLoading(false) }
-  }
-
-  const handleExport = async () => {
-    try {
-      const res = await activityApi.exportRegistrations(activityId)
-      const url = window.URL.createObjectURL(new Blob([res.data]))
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download', `registrations_${activityId}.csv`)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-    } catch (e) { showMsg('导出失败', 'error') }
-  }
-
-  return (
-    <>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-ink-900/30 z-[60]" onClick={onClose} />
-      <motion.div
-        initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
-        transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="fixed right-0 inset-y-0 w-full max-w-[480px] bg-parchment-50 z-[61] shadow-2xl flex flex-col"
-      >
-        <div className="h-16 flex items-center justify-between px-6 border-b border-parchment-300/60">
-          <h3 className="font-display text-lg text-ink-900">签到管理</h3>
-          <div className="flex items-center gap-2">
-            <button onClick={handleExport}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300"
-            >
-              <Download size={12} />
-              导出CSV
-            </button>
-            <button onClick={onClose} className="text-ink-400 hover:text-ink-700 transition-colors">
-              <X size={18} />
-            </button>
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {msg.text && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-              className={`px-6 py-2.5 text-[13px] font-sans ${msg.type === 'error' ? 'text-red-600 bg-red-50/80' : 'text-green-700 bg-green-50/80'}`}
-            >
-              {msg.text}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Code checkin */}
-          <div>
-            <h4 className="text-[11px] font-sans text-ink-400 mb-3">验证码签到</h4>
-            <form onSubmit={handleCodeCheckin} className="flex gap-2">
-              <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="输入签到码"
-                className="flex-1 auth-input !py-2" />
-              <button type="submit" disabled={loading}
-                className="px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40"
-              >确认</button>
-            </form>
-          </div>
-
-          {/* Student No checkin */}
-          <div>
-            <h4 className="text-[11px] font-sans text-ink-400 mb-3">学号补签</h4>
-            <form onSubmit={handleStudentCheckin} className="flex gap-2">
-              <input value={studentNo} onChange={(e) => setStudentNo(e.target.value)} placeholder="输入学号"
-                className="flex-1 auth-input !py-2" />
-              <button type="submit" disabled={loading}
-                className="px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40"
-              >确认</button>
-            </form>
-          </div>
-
-          {/* Registration list */}
-          <div>
-            <h4 className="text-[11px] font-sans text-ink-400 mb-3">报名列表</h4>
-            {regLoading ? (
-              <div className="flex justify-center py-8"><Loader2 size={18} className="animate-spin text-bronze" /></div>
-            ) : regs.length === 0 ? (
-              <p className="text-[13px] font-sans text-ink-400 py-4">暂无报名</p>
-            ) : (
-              <div className="border border-parchment-300/50 divide-y divide-parchment-300/40">
-                {regs.map((r, idx) => (
-                  <div key={idx} className="flex items-center justify-between px-4 py-3">
-                    <div>
-                      <p className="text-[13px] font-sans text-ink-800">{r.username || r.studentNo || '-'}</p>
-                      <p className="text-[11px] font-sans text-ink-400">{r.studentNo || ''}</p>
-                    </div>
-                    <span className={`px-2 py-0.5 text-[11px] font-sans ${
-                      r.checkedIn ? 'text-green-700 bg-green-50' : 'text-ink-400 bg-parchment-200'
-                    }`}>
-                      {r.checkedIn ? '已签到' : '未签到'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </motion.div>
-    </>
-  )
-}
-
 export default function ActivityManagement() {
   const [activities, setActivities] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
-  const [checkinTarget, setCheckinTarget] = useState(null)
   const [actionLoading, setActionLoading] = useState('')
   const [msg, setMsg] = useState({ text: '', type: '' })
 
@@ -537,14 +386,9 @@ export default function ActivityManagement() {
                         </>
                       )}
                       {['APPROVED', 'IN_PROGRESS', 'REGISTRATION_CLOSED'].includes(act.status) && (
-                        <>
-                          <button onClick={() => setCheckinTarget(act.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-bronze/40 text-bronze hover:bg-bronze/5 transition-all duration-300"
-                          ><ClipboardCheck size={12} />签到管理</button>
-                          <button onClick={() => handleWithdraw(act.id)} disabled={actionLoading === `withdraw-${act.id}`}
-                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-orange-200 text-orange-500 hover:bg-orange-50 transition-all duration-300 disabled:opacity-40"
-                          >{actionLoading === `withdraw-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}下架</button>
-                        </>
+                        <button onClick={() => handleWithdraw(act.id)} disabled={actionLoading === `withdraw-${act.id}`}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-orange-200 text-orange-500 hover:bg-orange-50 transition-all duration-300 disabled:opacity-40"
+                        >{actionLoading === `withdraw-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}下架</button>
                       )}
                       {['FINISHED', 'CANCELLED'].includes(act.status) && (
                         <button onClick={() => handleDelete(act.id)} disabled={actionLoading === `delete-${act.id}`}
@@ -580,12 +424,6 @@ export default function ActivityManagement() {
         )}
       </AnimatePresence>
 
-      {/* Checkin panel */}
-      <AnimatePresence>
-        {checkinTarget && (
-          <CheckinPanel activityId={checkinTarget} onClose={() => setCheckinTarget(null)} />
-        )}
-      </AnimatePresence>
     </DashboardLayout>
   )
 }

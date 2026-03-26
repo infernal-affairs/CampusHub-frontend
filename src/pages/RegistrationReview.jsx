@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, X, ChevronDown, Download, Eye, Users, CalendarDays, CheckCircle, XCircle } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
+import { notificationApi } from '../api/notification'
 
 function formatDate(str) {
   if (!str) return '-'
@@ -93,6 +94,29 @@ export default function RegistrationReview() {
   const [viewReg, setViewReg] = useState(null)
   const [msg, setMsg] = useState({ text: '', type: '' })
   const [actionLoading, setActionLoading] = useState('')
+  const [statusFilter, setStatusFilter] = useState('PENDING_REVIEW')
+  const [pendingMap, setPendingMap] = useState({})
+
+  const buildPendingMap = (pendingByActivity) => {
+    const map = {}
+    if (Array.isArray(pendingByActivity)) {
+      pendingByActivity.forEach(item => {
+        const actId = String(item.activityId ?? item.activity_id ?? '')
+        const count = Number(item.pendingCount ?? item.pending_count ?? 0)
+        if (actId && count > 0) map[actId] = count
+      })
+    }
+    return map
+  }
+
+  const fetchPendingMap = useCallback(async () => {
+    try {
+      const { data: bRes } = await notificationApi.badges()
+      if (bRes?.code === 200) {
+        setPendingMap(buildPendingMap(bRes.data?.pendingByActivity))
+      }
+    } catch (e) { /* ignore */ }
+  }, [])
 
   const fetchActivities = useCallback(async () => {
     try {
@@ -102,7 +126,10 @@ export default function RegistrationReview() {
     finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { fetchActivities() }, [fetchActivities])
+  useEffect(() => {
+    fetchActivities()
+    fetchPendingMap()
+  }, [fetchActivities, fetchPendingMap])
 
   const fetchRegistrations = async (actId) => {
     setRegLoading(true)
@@ -116,6 +143,7 @@ export default function RegistrationReview() {
 
   const selectActivity = (act) => {
     setSelectedActivity(act)
+    setStatusFilter('PENDING_REVIEW')
     fetchRegistrations(act.id)
   }
 
@@ -124,13 +152,27 @@ export default function RegistrationReview() {
     setTimeout(() => setMsg({ text: '', type: '' }), 3000)
   }
 
+  const refreshBadgeDot = async () => {
+    try {
+      const { data: bRes } = await notificationApi.badges()
+      if (bRes?.code === 200) {
+        const hasPending = bRes.data?.pendingRegistrations || false
+        window.dispatchEvent(new CustomEvent('badge:update', {
+          detail: { type: 'dot', path: '/dashboard/registration-review', show: hasPending }
+        }))
+        setPendingMap(buildPendingMap(bRes.data?.pendingByActivity))
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   const handleApprove = async (regId) => {
     setActionLoading(`approve-${regId}`)
     try {
       const { data: res } = await activityApi.approveRegistration(regId)
       if (res.code === 200) {
         showMsg('已通过该报名')
-        fetchRegistrations(selectedActivity.id)
+        await fetchRegistrations(selectedActivity.id)
+        refreshBadgeDot()
       } else showMsg(res.message, 'error')
     } catch (e) { showMsg(e.response?.data?.message || '操作失败', 'error') }
     finally { setActionLoading('') }
@@ -142,7 +184,8 @@ export default function RegistrationReview() {
       const { data: res } = await activityApi.rejectRegistration(regId)
       if (res.code === 200) {
         showMsg('已拒绝该报名')
-        fetchRegistrations(selectedActivity.id)
+        await fetchRegistrations(selectedActivity.id)
+        refreshBadgeDot()
       } else showMsg(res.message, 'error')
     } catch (e) { showMsg(e.response?.data?.message || '操作失败', 'error') }
     finally { setActionLoading('') }
@@ -202,7 +245,7 @@ export default function RegistrationReview() {
         <div className="mb-8">
           <h2 className="font-display text-2xl text-ink-900 mb-1">报名审核</h2>
           <div className="w-10 h-px bg-bronze/40 mb-2" />
-          <p className="text-[13px] font-sans text-ink-400">查看活动报名情况，审核报名者回答，导出名单</p>
+          <p className="text-[13px] font-sans text-ink-400">审核报名申请，通过或拒绝报名，管理报名名单</p>
         </div>
 
         <AnimatePresence>
@@ -236,10 +279,15 @@ export default function RegistrationReview() {
                     className={`w-full text-left px-3 py-2.5 transition-all duration-200 border ${
                       selectedActivity?.id === act.id
                         ? 'border-bronze/40 bg-bronze/5'
-                        : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
+                        : pendingMap[String(act.id)] ? 'border-orange-300/60 bg-orange-50/30 hover:border-orange-400' : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
                     }`}
                   >
-                    <p className="text-[13px] font-sans text-ink-800 font-medium truncate">{act.title}</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[13px] font-sans text-ink-800 font-medium truncate flex-1">{act.title}</p>
+                      {pendingMap[String(act.id)] > 0 && (
+                        <span className="ml-2 w-[8px] h-[8px] bg-red-500 rounded-full flex-shrink-0" />
+                      )}
+                    </div>
                     <div className="flex items-center gap-3 mt-1">
                       <span className="text-[11px] font-sans text-ink-400 flex items-center gap-1">
                         <Users size={11} /> {act.currentParticipants || 0}{act.maxParticipants > 0 ? `/${act.maxParticipants}` : ''}
@@ -261,10 +309,15 @@ export default function RegistrationReview() {
                     className={`w-full text-left px-3 py-2.5 transition-all duration-200 border ${
                       selectedActivity?.id === act.id
                         ? 'border-bronze/40 bg-bronze/5'
-                        : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
+                        : pendingMap[String(act.id)] ? 'border-orange-300/60 bg-orange-50/30 hover:border-orange-400' : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
                     }`}
                   >
-                    <p className="text-[13px] font-sans text-ink-800 font-medium truncate">{act.title}</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[13px] font-sans text-ink-800 font-medium truncate flex-1">{act.title}</p>
+                      {pendingMap[String(act.id)] > 0 && (
+                        <span className="ml-2 w-[8px] h-[8px] bg-red-500 rounded-full flex-shrink-0" />
+                      )}
+                    </div>
                     <div className="flex items-center gap-3 mt-1">
                       <span className="text-[11px] font-sans text-ink-400 flex items-center gap-1">
                         <Users size={11} /> {act.currentParticipants || 0}{act.maxParticipants > 0 ? `/${act.maxParticipants}` : ''}
@@ -290,30 +343,65 @@ export default function RegistrationReview() {
                 </div>
               ) : (
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h3 className="text-[15px] font-sans text-ink-800 font-medium">{selectedActivity.title}</h3>
-                      <p className="text-[12px] font-sans text-ink-400">{registrations.length} 人报名</p>
+                  {/* Header with stats */}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-[15px] font-sans text-ink-800 font-medium">{selectedActivity.title}</h3>
+                        <p className="text-[12px] font-sans text-ink-400 mt-0.5">
+                          共 {registrations.length} 人报名
+                          {registrations.filter(r => r.status === 'PENDING_REVIEW').length > 0 && (
+                            <span className="text-orange-600 ml-2">· {registrations.filter(r => r.status === 'PENDING_REVIEW').length} 人待审核</span>
+                          )}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => exportList('all')}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
+                          <Download size={12} /> 全部
+                        </button>
+                        <button onClick={() => exportList('approved')}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
+                          <Download size={12} /> 已通过
+                        </button>
+                        <button onClick={() => exportList('checkedin')}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
+                          <Download size={12} /> 已签到
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button onClick={() => exportList('all')}
-                        className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
-                        <Download size={12} /> 报名名单
-                      </button>
-                      <button onClick={() => exportList('approved')}
-                        className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
-                        <Download size={12} /> 已通过(含签到码)
-                      </button>
-                      <button onClick={() => exportList('checkedin')}
-                        className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
-                        <Download size={12} /> 已签到
-                      </button>
+
+                    {/* Status filter tabs */}
+                    <div className="flex items-center gap-1 mt-4 border-b border-parchment-300/40">
+                      {[
+                        { key: 'PENDING_REVIEW', label: '待审核', color: 'text-orange-600' },
+                        { key: 'REGISTERED', label: '已通过', color: 'text-green-700' },
+                        { key: 'REJECTED', label: '已拒绝', color: 'text-red-600' },
+                        { key: 'ALL', label: '全部', color: 'text-ink-600' },
+                      ].map(tab => {
+                        const count = tab.key === 'ALL' ? registrations.length : registrations.filter(r => r.status === tab.key).length
+                        return (
+                          <button key={tab.key} onClick={() => setStatusFilter(tab.key)}
+                            className={`px-3 py-2 text-[12px] font-sans transition-all duration-200 border-b-2 -mb-px ${
+                              statusFilter === tab.key
+                                ? `${tab.color} border-current font-medium`
+                                : 'text-ink-400 border-transparent hover:text-ink-600'
+                            }`}
+                          >
+                            {tab.label} ({count})
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
 
-                  {registrations.length === 0 ? (
-                    <p className="text-[13px] font-sans text-ink-400 py-10 text-center">暂无报名记录</p>
-                  ) : (
+                  {(() => {
+                    const filtered = statusFilter === 'ALL' ? registrations : registrations.filter(r => r.status === statusFilter)
+                    return filtered.length === 0 ? (
+                      <p className="text-[13px] font-sans text-ink-400 py-10 text-center">
+                        {registrations.length === 0 ? '暂无报名记录' : `没有${statusFilter === 'PENDING_REVIEW' ? '待审核' : statusFilter === 'REGISTERED' ? '已通过' : statusFilter === 'REJECTED' ? '已拒绝' : ''}的报名`}
+                      </p>
+                    ) : (
                     <div className="border border-parchment-300/50 bg-parchment-50 divide-y divide-parchment-300/30">
                       {/* Header */}
                       <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-parchment-100/50 text-[11px] font-sans text-ink-400 tracking-wider">
@@ -323,8 +411,10 @@ export default function RegistrationReview() {
                         <span className="col-span-2">报名时间</span>
                         <span className="col-span-4 text-right">操作</span>
                       </div>
-                      {registrations.map(r => (
-                        <div key={r.id} className="grid grid-cols-12 gap-2 px-4 py-3 items-center text-[13px] font-sans hover:bg-parchment-100/30 transition-colors">
+                      {filtered.map(r => (
+                        <div key={r.id} className={`grid grid-cols-12 gap-2 px-4 py-3 items-center text-[13px] font-sans transition-colors ${
+                          r.status === 'PENDING_REVIEW' ? 'bg-orange-50/40 hover:bg-orange-50/60 border-l-2 border-l-orange-400' : 'hover:bg-parchment-100/30'
+                        }`}>
                           <span className="col-span-2 text-ink-800 truncate">{r.realName || r.username || '-'}</span>
                           <span className="col-span-2 text-ink-600">{r.studentNo || '-'}</span>
                           <span className={`col-span-2 text-[12px] ${
@@ -361,7 +451,8 @@ export default function RegistrationReview() {
                       ))}
                     
                     </div>
-                  )}
+                    )
+                  })()}
                 </div>
               )}
             </div>

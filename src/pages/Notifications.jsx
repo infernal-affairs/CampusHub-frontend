@@ -39,11 +39,18 @@ export default function Notifications() {
 
   useEffect(() => { fetchData() }, [])
 
+  const emitBadge = (delta, value) => {
+    window.dispatchEvent(new CustomEvent('badge:update', { detail: { type: 'notification', delta, value } }))
+  }
+
   const handleMarkRead = async (id) => {
     setActionLoading(`read-${id}`)
     try {
       const { data: res } = await notificationApi.markRead(id)
-      if (res.code === 200) fetchData()
+      if (res.code === 200) {
+        emitBadge(-1)
+        fetchData()
+      }
     } catch (e) { /* ignore */ }
     finally { setActionLoading('') }
   }
@@ -53,6 +60,7 @@ export default function Notifications() {
     if (!n.isRead) {
       try {
         await notificationApi.markRead(n.id)
+        emitBadge(-1)
         fetchData()
       } catch (e) { /* ignore */ }
     }
@@ -62,7 +70,10 @@ export default function Notifications() {
     setActionLoading('all')
     try {
       const { data: res } = await notificationApi.markAllRead()
-      if (res.code === 200) fetchData()
+      if (res.code === 200) {
+        emitBadge(undefined, 0)
+        fetchData()
+      }
     } catch (e) { /* ignore */ }
     finally { setActionLoading('') }
   }

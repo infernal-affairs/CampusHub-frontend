@@ -134,7 +134,9 @@ export default function Announcements() {
 
   useEffect(() => {
     fetchAnnouncements().then(() => {
-      announcementApi.markAllRead().catch(() => {})
+      announcementApi.markAllRead().then(() => {
+        window.dispatchEvent(new CustomEvent('badge:update', { detail: { type: 'announcement', value: 0 } }))
+      }).catch(() => {})
     })
   }, [])
 

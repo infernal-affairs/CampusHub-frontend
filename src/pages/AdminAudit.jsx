@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, CheckCircle2, XCircle, Clock, MapPin, Users, X, Eye } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
+import { notificationApi } from '../api/notification'
 
 function formatDate(str) {
   if (!str) return '-'
@@ -148,10 +149,18 @@ export default function AdminAudit() {
 
   useEffect(() => { fetchPending() }, [])
 
-  const handleAction = (text, type = 'success') => {
+  const handleAction = async (text, type = 'success') => {
     setMsg({ text, type })
     setSelected(null)
-    fetchPending()
+    await fetchPending()
+    try {
+      const { data: bRes } = await notificationApi.badges()
+      if (bRes?.code === 200) {
+        window.dispatchEvent(new CustomEvent('badge:update', {
+          detail: { type: 'dot', path: '/dashboard/audit', show: !!bRes.data?.pendingAudit }
+        }))
+      }
+    } catch (e) { /* ignore */ }
     setTimeout(() => setMsg({ text: '', type: '' }), 3000)
   }
 
