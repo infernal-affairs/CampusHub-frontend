@@ -5,6 +5,11 @@ export const userApi = {
   getProfile: () => api.get('/user/profile'),
   updateProfile: (data) => api.put('/user/profile', data),
   changePassword: (data) => api.put('/user/password', data),
+  uploadAvatar: (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post('/files/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
 
   // 管理员 - 用户管理
   listUsers: (params) => api.get('/admin/users', { params }),

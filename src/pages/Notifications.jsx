@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Bell, CheckCheck, Circle, Mail, MailOpen, X } from 'lucide-react'
+import { Loader2, Bell, CheckCheck, Circle, Mail, MailOpen, X, Trash2, Inbox, Clock } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { notificationApi } from '../api/notification'
 
@@ -78,93 +78,188 @@ export default function Notifications() {
     finally { setActionLoading('') }
   }
 
+  const handleDeleteAllRead = async () => {
+    if (!window.confirm('确认删除所有已读消息？')) return
+    setActionLoading('delete-read')
+    try {
+      const { data: res } = await notificationApi.deleteAllRead()
+      if (res.code === 200) fetchData()
+    } catch (e) { /* ignore */ }
+    finally { setActionLoading('') }
+  }
+
+  const notifStats = useMemo(() => {
+    const total = notifications.length
+    const unread = notifications.filter(n => !n.isRead).length
+    const read = total - unread
+    return { total, unread, read }
+  }, [notifications])
+
+  const [readFilter, setReadFilter] = useState('ALL')
+  const filteredNotifs = readFilter === 'ALL'
+    ? notifications
+    : readFilter === 'UNREAD'
+      ? notifications.filter(n => !n.isRead)
+      : notifications.filter(n => n.isRead)
+
   return (
     <DashboardLayout>
-      <div className="max-w-3xl">
+      <div>
         {/* Header */}
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">消息通知</h2>
             <div className="mt-2 w-10 h-px bg-bronze/40" />
+          </div>
+          <div className="flex items-center gap-2">
             {unreadCount > 0 && (
-              <p className="mt-3 text-[13px] font-sans text-ink-500">
-                <span className="text-bronze font-medium">{unreadCount}</span> 条未读消息
-              </p>
+              <button onClick={handleMarkAllRead} disabled={actionLoading === 'all'}
+                className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-bronze hover:text-bronze transition-all duration-300 disabled:opacity-40"
+              >
+                {actionLoading === 'all' ? <Loader2 size={13} className="animate-spin" /> : <CheckCheck size={13} />}
+                全部已读
+              </button>
+            )}
+            {notifications.some(n => n.isRead) && (
+              <button onClick={handleDeleteAllRead} disabled={actionLoading === 'delete-read'}
+                className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-red-200 text-red-400 hover:border-red-400 hover:text-red-600 transition-all duration-300 disabled:opacity-40"
+              >
+                {actionLoading === 'delete-read' ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+                删除已读
+              </button>
             )}
           </div>
-          {unreadCount > 0 && (
-            <button onClick={handleMarkAllRead} disabled={actionLoading === 'all'}
-              className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-bronze hover:text-bronze transition-all duration-300 disabled:opacity-40"
-            >
-              {actionLoading === 'all' ? <Loader2 size={13} className="animate-spin" /> : <CheckCheck size={13} />}
-              全部已读
-            </button>
-          )}
         </div>
 
-        {/* List */}
-        {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
-          </div>
-        ) : notifications.length === 0 ? (
-          <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
-            <Bell size={32} className="mx-auto text-ink-300 mb-3" />
-            <p className="text-[14px] font-sans text-ink-400">暂无通知消息</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {notifications.map((n, idx) => (
-              <motion.div key={n.id}
-                initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.03 }}
-                className={`bg-parchment-50 border transition-all duration-300 cursor-pointer hover:shadow-sm ${
-                  n.isRead ? 'border-parchment-300/50' : 'border-bronze/20 bg-bronze/[0.02]'
-                }`}
-                onClick={() => handleView(n)}
-              >
-                <div className="p-4 flex items-start gap-3">
-                  {/* Icon */}
-                  <div className="mt-0.5 flex-shrink-0">
-                    {n.isRead ? (
-                      <MailOpen size={16} className="text-ink-400" />
-                    ) : (
-                      <Mail size={16} className="text-bronze" />
-                    )}
-                  </div>
+        {/* Two-column layout */}
+        <div className="flex flex-col xl:flex-row gap-6">
+          {/* Left: List */}
+          <div className="flex-1 min-w-0">
+            {loading ? (
+              <div className="flex justify-center py-20">
+                <Loader2 size={24} className="animate-spin text-bronze" />
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
+                <Bell size={32} className="mx-auto text-ink-300 mb-3" />
+                <p className="text-[14px] font-sans text-ink-400">暂无通知消息</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {filteredNotifs.map((n, idx) => (
+                  <motion.div key={n.id}
+                    initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: idx * 0.03 }}
+                    className={`bg-parchment-50 border transition-all duration-300 cursor-pointer hover:shadow-sm ${
+                      n.isRead ? 'border-parchment-300/50' : 'border-bronze/20 bg-bronze/[0.02]'
+                    }`}
+                    onClick={() => handleView(n)}
+                  >
+                    <div className="p-4 flex items-start gap-3">
+                      {/* Icon */}
+                      <div className="mt-0.5 flex-shrink-0">
+                        {n.isRead ? (
+                          <MailOpen size={16} className="text-ink-400" />
+                        ) : (
+                          <Mail size={16} className="text-bronze" />
+                        )}
+                      </div>
 
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    {n.title && (
-                      <p className={`text-[14px] font-sans font-medium mb-1 ${n.isRead ? 'text-ink-600' : 'text-ink-900'}`}>
-                        {n.title}
-                      </p>
-                    )}
-                    <p className={`text-[13px] font-sans leading-relaxed ${n.isRead ? 'text-ink-400' : 'text-ink-600'}`}>
-                      {n.content || n.message || ''}
-                    </p>
-                    <p className="mt-1.5 text-[11px] font-sans text-ink-400">{formatDate(n.createdAt)}</p>
-                  </div>
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        {n.title && (
+                          <p className={`text-[14px] font-sans font-medium mb-1 ${n.isRead ? 'text-ink-600' : 'text-ink-900'}`}>
+                            {n.title}
+                          </p>
+                        )}
+                        <p className={`text-[13px] font-sans leading-relaxed ${n.isRead ? 'text-ink-400' : 'text-ink-600'}`}>
+                          {n.content || n.message || ''}
+                        </p>
+                        <p className="mt-1.5 text-[11px] font-sans text-ink-400">{formatDate(n.createdAt)}</p>
+                      </div>
 
-                  {/* Mark read */}
-                  {!n.isRead && (
-                    <button onClick={() => handleMarkRead(n.id)}
-                      disabled={actionLoading === `read-${n.id}`}
-                      className="flex-shrink-0 p-1.5 text-ink-400 hover:text-bronze transition-colors"
-                      title="标为已读"
-                    >
-                      {actionLoading === `read-${n.id}` ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <Circle size={8} className="fill-bronze text-bronze" />
+                      {/* Mark read */}
+                      {!n.isRead && (
+                        <button onClick={(e) => { e.stopPropagation(); handleMarkRead(n.id) }}
+                          disabled={actionLoading === `read-${n.id}`}
+                          className="flex-shrink-0 p-1.5 text-ink-400 hover:text-bronze transition-colors"
+                          title="标为已读"
+                        >
+                          {actionLoading === `read-${n.id}` ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Circle size={8} className="fill-bronze text-bronze" />
+                          )}
+                        </button>
                       )}
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            ))}
+                    </div>
+                  </motion.div>
+                ))}
+                {filteredNotifs.length === 0 && (
+                  <div className="py-12 text-center text-[13px] font-sans text-ink-400">当前筛选无结果</div>
+                )}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Right: Sidebar */}
+          <div className="w-full xl:w-[280px] flex-shrink-0 space-y-5">
+            {/* Read filter */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="bg-parchment-50 border border-parchment-300/50 p-6"
+            >
+              <h3 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase mb-4">状态筛选</h3>
+              <div className="space-y-1">
+                {[
+                  { key: 'ALL', label: '全部', count: notifStats.total, icon: Inbox },
+                  { key: 'UNREAD', label: '未读', count: notifStats.unread, icon: Mail },
+                  { key: 'READ', label: '已读', count: notifStats.read, icon: MailOpen },
+                ].map(f => (
+                  <button
+                    key={f.key}
+                    onClick={() => setReadFilter(f.key)}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-sans transition-all duration-200 ${
+                      readFilter === f.key
+                        ? 'bg-bronze/8 text-bronze'
+                        : 'text-ink-500 hover:text-ink-800 hover:bg-parchment-100'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <f.icon size={13} />
+                      {f.label}
+                    </span>
+                    <span className="text-[12px]">{f.count}</span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Tips */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="bg-parchment-50 border border-parchment-300/50 p-6"
+            >
+              <h3 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase mb-3">提示</h3>
+              <ul className="space-y-2 text-[12px] font-sans text-ink-500 leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <span className="text-bronze mt-0.5">·</span>
+                  点击通知可查看详情并自动标为已读
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-bronze mt-0.5">·</span>
+                  活动审核结果、报名通知等会自动推送
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-bronze mt-0.5">·</span>
+                  已读消息可批量清理以保持整洁
+                </li>
+              </ul>
+            </motion.div>
+          </div>
+        </div>
       </div>
       {/* Detail modal */}
       <AnimatePresence>

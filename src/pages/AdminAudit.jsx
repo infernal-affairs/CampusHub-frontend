@@ -166,7 +166,7 @@ export default function AdminAudit() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-5xl">
+      <div>
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">活动审核</h2>

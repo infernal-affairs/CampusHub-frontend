@@ -233,7 +233,7 @@ export default function AdminActivityManagement() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-5xl">
+      <div>
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">活动管理</h2>
           <div className="mt-2 w-10 h-px bg-bronze/40" />

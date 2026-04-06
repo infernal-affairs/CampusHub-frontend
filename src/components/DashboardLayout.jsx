@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck } from 'lucide-react'
 import { storage } from '../utils/storage'
+import { authApi } from '../api/auth'
+import { userApi } from '../api/user'
 import { notificationApi } from '../api/notification'
 import { announcementApi } from '../api/announcement'
 
@@ -26,8 +28,26 @@ const NAV_ITEMS = [
 export default function DashboardLayout({ children }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const user = storage.getUser()
+  const [user, setUser] = useState(() => storage.getUser())
   const roles = user?.roles || []
+
+  useEffect(() => {
+    const syncUser = () => setUser(storage.getUser())
+    window.addEventListener('storage:user', syncUser)
+    // 挂载时从服务器拉取最新头像和昵称（LoginResponse 不含 avatar）
+    userApi.getProfile().then(({ data: res }) => {
+      if (res.code === 200) {
+        const u = storage.getUser()
+        if (u) {
+          u.avatar = res.data.avatar
+          u.nickname = res.data.nickname
+          storage.setUser(u)
+          setUser({ ...u })
+        }
+      }
+    }).catch(() => {})
+    return () => window.removeEventListener('storage:user', syncUser)
+  }, [])
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -92,19 +112,29 @@ export default function DashboardLayout({ children }) {
   }, [fetchUnreadCounts])
 
   const badgeMap = {
-    '/dashboard/notifications': unreadNotif,
     '/dashboard/announcements': unreadAnnounce,
   }
 
+  // Notifications uses dot-only badge (no count), count is shown inside page sidebar filter
+  useEffect(() => {
+    setDotBadges(prev => {
+      const next = { ...prev }
+      if (unreadNotif > 0) next['/dashboard/notifications'] = true
+      else delete next['/dashboard/notifications']
+      return next
+    })
+  }, [unreadNotif])
+
   const visibleNav = NAV_ITEMS.filter(item => !item.role || roles.includes(item.role))
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try { await authApi.logout() } catch (_) { }
     storage.clear()
     navigate('/login')
   }
 
   return (
-    <div className="min-h-screen bg-parchment-100 flex">
+    <div className="min-h-screen bg-parchment-200 flex">
       {/* Mobile overlay */}
       <AnimatePresence>
         {mobileOpen && (
@@ -245,11 +275,15 @@ export default function DashboardLayout({ children }) {
                   {roles.includes('ADMIN') ? '管理员' : roles.includes('ORGANIZER') ? '组织者' : '学生'}
                 </p>
               </div>
-              <div className="w-8 h-8 rounded-full bg-ink-900 flex items-center justify-center">
-                <span className="text-[11px] font-sans text-bronze font-medium">
-                  {(user?.nickname || user?.username || 'U').charAt(0).toUpperCase()}
-                </span>
-              </div>
+              {user?.avatar ? (
+                <img src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-ink-900 flex items-center justify-center">
+                  <span className="text-[11px] font-sans text-bronze font-medium">
+                    {(user?.nickname || user?.username || 'U').charAt(0).toUpperCase()}
+                  </span>
+                </div>
+              )}
             </button>
 
             {/* User dropdown */}

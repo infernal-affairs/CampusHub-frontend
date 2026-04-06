@@ -28,6 +28,11 @@ export default {
           DEFAULT: '#A0845C',
           light: '#C4A97D',
           dark: '#7D6644',
+        },
+        accent: {
+          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          light: 'rgb(var(--accent-light) / <alpha-value>)',
+          dark: 'rgb(var(--accent-dark) / <alpha-value>)',
         }
       },
       fontFamily: {

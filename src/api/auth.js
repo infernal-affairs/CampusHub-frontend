@@ -33,6 +33,7 @@ export const authApi = {
   register: (data) => api.post('/auth/register', data),
   sendCode: (data) => api.post('/auth/send-code', data),
   forgotPassword: (data) => api.post('/auth/forgot-password', data),
+  logout: () => api.post('/auth/logout'),
 }
 
 export default api

@@ -10,7 +10,7 @@ function formatDate(str) {
   return new Date(str).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-function DetailModal({ registration, questions, onClose }) {
+function DetailModal({ registration, questions, onClose, onApprove, onReject, actionLoading }) {
   if (!registration) return null
   const r = registration
   return (
@@ -56,9 +56,9 @@ function DetailModal({ registration, questions, onClose }) {
             <span className="text-ink-800">{formatDate(r.registeredAt)}</span>
           </div>
           <div className="flex justify-between border-b border-parchment-300/40 pb-2">
-            <span className="text-ink-400">签到状态</span>
-            <span className={r.checkedIn ? 'text-green-700' : 'text-ink-400'}>
-              {r.checkedIn ? `已签到 (${r.checkinType === 'CODE' ? '签到码' : '学号补签'}) ${formatDate(r.checkinTime)}` : '未签到'}
+            <span className="text-ink-400">状态</span>
+            <span className={r.status === 'PENDING_REVIEW' ? 'text-yellow-600' : r.status === 'REGISTERED' ? 'text-green-700' : r.status === 'REJECTED' ? 'text-red-600' : 'text-ink-400'}>
+              {r.status === 'PENDING_REVIEW' ? '待审核' : r.status === 'REGISTERED' ? '已通过' : r.status === 'REJECTED' ? '已拒绝' : r.status}
             </span>
           </div>
         </div>
@@ -78,6 +78,22 @@ function DetailModal({ registration, questions, onClose }) {
                 )
               })}
             </div>
+          </div>
+        )}
+
+        {/* Approve / Reject actions */}
+        {r.status === 'PENDING_REVIEW' && (
+          <div className="mt-6 pt-4 border-t border-parchment-300/40 flex items-center gap-3">
+            <button onClick={() => onApprove(r.id)}
+              disabled={actionLoading === `approve-${r.id}`}
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-[13px] font-sans font-medium border border-green-200 text-green-700 bg-green-50/50 hover:bg-green-50 transition-all duration-300 disabled:opacity-40">
+              {actionLoading === `approve-${r.id}` ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />} 通过
+            </button>
+            <button onClick={() => onReject(r.id)}
+              disabled={actionLoading === `reject-${r.id}`}
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-[13px] font-sans font-medium border border-red-200 text-red-600 bg-red-50/50 hover:bg-red-50 transition-all duration-300 disabled:opacity-40">
+              {actionLoading === `reject-${r.id}` ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />} 拒绝
+            </button>
           </div>
         )}
       </motion.div>
@@ -171,6 +187,7 @@ export default function RegistrationReview() {
       const { data: res } = await activityApi.approveRegistration(regId)
       if (res.code === 200) {
         showMsg('已通过该报名')
+        setViewReg(null)
         await fetchRegistrations(selectedActivity.id)
         refreshBadgeDot()
       } else showMsg(res.message, 'error')
@@ -184,6 +201,7 @@ export default function RegistrationReview() {
       const { data: res } = await activityApi.rejectRegistration(regId)
       if (res.code === 200) {
         showMsg('已拒绝该报名')
+        setViewReg(null)
         await fetchRegistrations(selectedActivity.id)
         refreshBadgeDot()
       } else showMsg(res.message, 'error')
@@ -197,10 +215,7 @@ export default function RegistrationReview() {
 
     if (type === 'approved') {
       list = registrations.filter(r => r.status === 'REGISTERED')
-      filename = '已通过名单'
-    } else if (type === 'checkedin') {
-      list = registrations.filter(r => r.checkedIn)
-      filename = '已签到名单'
+      filename = '待签到人员名单'
     }
 
     if (list.length === 0) {
@@ -209,12 +224,7 @@ export default function RegistrationReview() {
     }
 
     let csv = '\uFEFF'
-    if (type === 'checkedin') {
-      csv += '姓名,学号,班级,入学年份,签到方式,签到时间\n'
-      list.forEach(r => {
-        csv += `${r.realName || r.username || ''},${r.studentNo || ''},${r.className || ''},${r.enrollmentYear || ''},${r.checkinType === 'CODE' ? '签到码' : '学号补签'},${r.checkinTime ? new Date(r.checkinTime).toLocaleString('zh-CN') : ''}\n`
-      })
-    } else if (type === 'approved') {
+    if (type === 'approved') {
       csv += '姓名,学号,班级,入学年份,签到码,报名时间\n'
       list.forEach(r => {
         csv += `${r.realName || r.username || ''},${r.studentNo || ''},${r.className || ''},${r.enrollmentYear || ''},${r.checkinCode || ''},${r.registeredAt ? new Date(r.registeredAt).toLocaleString('zh-CN') : ''}\n`
@@ -241,7 +251,7 @@ export default function RegistrationReview() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-6xl">
+      <div>
         <div className="mb-8">
           <h2 className="font-display text-2xl text-ink-900 mb-1">报名审核</h2>
           <div className="w-10 h-px bg-bronze/40 mb-2" />
@@ -358,15 +368,11 @@ export default function RegistrationReview() {
                       <div className="flex items-center gap-2">
                         <button onClick={() => exportList('all')}
                           className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
-                          <Download size={12} /> 全部
+                          <Download size={12} /> 导出报名名单
                         </button>
                         <button onClick={() => exportList('approved')}
                           className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
-                          <Download size={12} /> 已通过
-                        </button>
-                        <button onClick={() => exportList('checkedin')}
-                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
-                          <Download size={12} /> 已签到
+                          <Download size={12} /> 导出待签到人员名单
                         </button>
                       </div>
                     </div>
@@ -428,20 +434,6 @@ export default function RegistrationReview() {
                           </span>
                           <span className="col-span-2 text-ink-500 text-[12px]">{formatDate(r.registeredAt)}</span>
                           <div className="col-span-4 flex items-center justify-end gap-1.5">
-                            {r.status === 'PENDING_REVIEW' && (
-                              <>
-                                <button onClick={() => handleApprove(r.id)}
-                                  disabled={actionLoading === `approve-${r.id}`}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans border border-green-200 text-green-700 hover:bg-green-50 transition-all duration-300 disabled:opacity-40">
-                                  {actionLoading === `approve-${r.id}` ? <Loader2 size={11} className="animate-spin" /> : <CheckCircle size={11} />} 通过
-                                </button>
-                                <button onClick={() => handleReject(r.id)}
-                                  disabled={actionLoading === `reject-${r.id}`}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-300 disabled:opacity-40">
-                                  {actionLoading === `reject-${r.id}` ? <Loader2 size={11} className="animate-spin" /> : <XCircle size={11} />} 拒绝
-                                </button>
-                              </>
-                            )}
                             <button onClick={() => setViewReg(r)}
                               className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
                               <Eye size={11} /> 详情
@@ -467,6 +459,9 @@ export default function RegistrationReview() {
             registration={viewReg}
             questions={selectedActivity?.questions}
             onClose={() => setViewReg(null)}
+            onApprove={handleApprove}
+            onReject={handleReject}
+            actionLoading={actionLoading}
           />
         )}
       </AnimatePresence>

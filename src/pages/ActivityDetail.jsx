@@ -390,7 +390,7 @@ export default function ActivityDetail() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl">
+      <div className="max-w-5xl mx-auto">
         {/* Back */}
         <Link to="/dashboard/activities" className="inline-flex items-center gap-1.5 text-[13px] font-sans text-ink-500 hover:text-bronze transition-colors mb-6">
           <ArrowLeft size={15} />

@@ -127,7 +127,7 @@ export default function CategoryManagement() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl">
+      <div>
         {/* Header */}
         <div className="flex items-end justify-between mb-8">
           <div>

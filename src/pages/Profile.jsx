@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Check, Pen, Lock, X } from 'lucide-react'
+import { Loader2, Check, Pen, Lock, X, Camera } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import WeatherCard from '../components/WeatherCard'
 import DailyQuote from '../components/DailyQuote'
@@ -185,6 +185,7 @@ export default function Profile() {
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [pwdModal, setPwdModal] = useState(false)
+  const [avatarUploading, setAvatarUploading] = useState(false)
 
   const fetchProfile = async () => {
     try {
@@ -196,6 +197,7 @@ export default function Profile() {
           phone: res.data.phone,
           realName: res.data.realName,
           gender: res.data.gender,
+          avatar: res.data.avatar,
         })
       }
     } catch (err) {
@@ -215,12 +217,20 @@ export default function Profile() {
       if (res.code === 200) {
         setSaveMsg('保存成功')
         setEditing(false)
-        // 更新本地存储的昵称
-        const u = storage.getUser()
-        if (u) {
-          u.nickname = editForm.nickname
-          storage.setUser(u)
-        }
+        // 重新拉取最新profile后更新本地存储，通知 DashboardLayout 同步头像
+        try {
+          const { data: fresh } = await userApi.getProfile()
+          if (fresh.code === 200) {
+            setProfile(fresh.data)
+            const u = storage.getUser()
+            if (u) {
+              u.nickname = fresh.data.nickname
+              u.avatar = fresh.data.avatar
+              storage.setUser(u)
+              window.dispatchEvent(new CustomEvent('storage:user'))
+            }
+          }
+        } catch (_) { }
         fetchProfile()
         setTimeout(() => setSaveMsg(''), 2000)
       } else {
@@ -242,6 +252,57 @@ export default function Profile() {
       </DashboardLayout>
     )
   }
+
+  if (!profile) {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center h-64 gap-4">
+          <p className="text-[14px] font-sans text-ink-500">无法加载个人资料，请检查网络连接</p>
+          <button
+            onClick={() => { setLoading(true); fetchProfile() }}
+            className="px-4 py-2 text-[13px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors duration-300"
+          >
+            重试
+          </button>
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setSaveMsg('仅支持上传图片文件')
+      setTimeout(() => setSaveMsg(''), 2000)
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setSaveMsg('文件大小不能超过10MB')
+      setTimeout(() => setSaveMsg(''), 2000)
+      return
+    }
+    setAvatarUploading(true)
+    try {
+      const { data: res } = await userApi.uploadAvatar(file)
+      if (res.code === 200 && res.data?.url) {
+        setEditForm(prev => ({ ...prev, avatar: res.data.url }))
+        setSaveMsg('头像上传成功，点击保存生效')
+        setTimeout(() => setSaveMsg(''), 3000)
+      } else {
+        setSaveMsg(res.message || '上传失败')
+        setTimeout(() => setSaveMsg(''), 2000)
+      }
+    } catch (err) {
+      setSaveMsg('头像上传失败')
+      setTimeout(() => setSaveMsg(''), 2000)
+    } finally {
+      setAvatarUploading(false)
+    }
+  }
+
+  const avatarUrl = editing ? editForm.avatar : profile?.avatar
+  const displayName = profile?.nickname || profile?.username || 'U'
 
   const p = profile
 
@@ -308,6 +369,41 @@ export default function Profile() {
       <div className="flex flex-col xl:flex-row xl:items-stretch gap-6">
         {/* Left: Profile sections */}
         <div className="flex-1 min-w-0 space-y-6">
+          {/* 头像区域 */}
+          <section className="bg-parchment-50 p-6 lg:p-8 border border-parchment-300/50">
+            <h3 className="text-[11px] font-sans text-ink-400 mb-4">个人头像</h3>
+            <div className="flex items-center gap-5">
+              <div className="relative group">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="头像" className="w-20 h-20 rounded-full object-cover border-2 border-parchment-300/60" />
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-ink-900 flex items-center justify-center border-2 border-parchment-300/60">
+                    <span className="text-2xl font-display text-bronze font-medium">
+                      {displayName.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                )}
+                {editing && (
+                  <label className="absolute inset-0 rounded-full bg-ink-900/50 flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    {avatarUploading ? (
+                      <Loader2 size={20} className="animate-spin text-parchment-50" />
+                    ) : (
+                      <Camera size={20} className="text-parchment-50" />
+                    )}
+                    <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={avatarUploading} />
+                  </label>
+                )}
+              </div>
+              <div>
+                <p className="text-[14px] font-sans text-ink-800 font-medium">{displayName}</p>
+                <p className="text-[12px] font-sans text-ink-400 mt-0.5">{p.email}</p>
+                {editing && (
+                  <p className="text-[11px] font-sans text-ink-400 mt-2">点击头像更换，支持 JPG/PNG，最大 10MB</p>
+                )}
+              </div>
+            </div>
+          </section>
+
           {/* 基本信息 */}
           <section className="bg-parchment-50 p-6 lg:p-8 border border-parchment-300/50">
             <h3 className="text-[11px] font-sans text-ink-400 mb-4">基本信息</h3>
@@ -388,11 +484,15 @@ export default function Profile() {
             <h3 className="text-[11px] font-sans text-ink-400 mb-5">账号概况</h3>
 
             <div className="flex items-center gap-4 mb-5">
-              <div className="w-14 h-14 rounded-full bg-ink-900 flex items-center justify-center flex-shrink-0">
-                <span className="text-lg font-display text-bronze font-medium">
-                  {(p.nickname || p.username || 'U').charAt(0).toUpperCase()}
-                </span>
-              </div>
+              {p.avatar ? (
+                <img src={p.avatar} alt="头像" className="w-14 h-14 rounded-full object-cover flex-shrink-0" />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-ink-900 flex items-center justify-center flex-shrink-0">
+                  <span className="text-lg font-display text-bronze font-medium">
+                    {(p.nickname || p.username || 'U').charAt(0).toUpperCase()}
+                  </span>
+                </div>
+              )}
               <div className="min-w-0">
                 <p className="text-[15px] font-sans text-ink-900 font-medium truncate">{p.nickname || p.username}</p>
                 <p className="text-[12px] font-sans text-ink-400 truncate">{p.email}</p>

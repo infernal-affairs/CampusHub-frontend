@@ -418,7 +418,7 @@ export default function UserManagement() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-5xl">
+      <div>
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">用户管理</h2>
