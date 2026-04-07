@@ -28,6 +28,33 @@ function formatDateInput(str) {
   return d.toISOString().slice(0, 16)
 }
 
+function splitDateTime(isoStr) {
+  if (!isoStr) return { date: '', time: '' }
+  return { date: isoStr.slice(0, 10), time: isoStr.slice(11, 16) }
+}
+
+function mergeDateTime(date, time) {
+  if (!date) return ''
+  return `${date}T${time || '00:00'}`
+}
+
+function DateTimeInput({ label, value, onChange, required }) {
+  const { date, time } = splitDateTime(value)
+  const handleDate = (e) => onChange(mergeDateTime(e.target.value, time))
+  const handleTime = (e) => onChange(mergeDateTime(date, e.target.value))
+  return (
+    <div>
+      <label className="block text-[11px] font-sans text-ink-400 mb-1">{label}</label>
+      <div className="flex items-center gap-2">
+        <input type="date" value={date} onChange={handleDate} required={required}
+          className="auth-input !py-2 flex-1" />
+        <input type="time" value={time} onChange={handleTime}
+          className="auth-input !py-2 w-[110px]" />
+      </div>
+    </div>
+  )
+}
+
 function ActivityFormModal({ activity, categories, onClose, onSaved }) {
   const isEdit = !!activity
   const [form, setForm] = useState({
@@ -137,23 +164,14 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[11px] font-sans text-ink-400 mb-1">开始时间</label>
-              <input type="datetime-local" value={form.startTime} onChange={update('startTime')} required
-                className="auth-input !py-2" />
-            </div>
-            <div>
-              <label className="block text-[11px] font-sans text-ink-400 mb-1">结束时间</label>
-              <input type="datetime-local" value={form.endTime} onChange={update('endTime')} required
-                className="auth-input !py-2" />
-            </div>
+            <DateTimeInput label="开始时间" value={form.startTime} required
+              onChange={(v) => setForm(f => ({ ...f, startTime: v }))} />
+            <DateTimeInput label="结束时间" value={form.endTime} required
+              onChange={(v) => setForm(f => ({ ...f, endTime: v }))} />
           </div>
 
-          <div>
-            <label className="block text-[11px] font-sans text-ink-400 mb-1">报名截止</label>
-            <input type="datetime-local" value={form.registrationDeadline} onChange={update('registrationDeadline')}
-              className="auth-input !py-2" />
-          </div>
+          <DateTimeInput label="报名截止" value={form.registrationDeadline}
+            onChange={(v) => setForm(f => ({ ...f, registrationDeadline: v }))} />
 
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">活动海报</label>

@@ -60,4 +60,7 @@ export const activityApi = {
 
   // 统计
   getActivityStats: (id) => api.get(`/stats/activity/${id}`),
+
+  // 首页
+  getHomeData: () => api.get('/home'),
 }

@@ -137,7 +137,13 @@ export default function RegistrationReview() {
   const fetchActivities = useCallback(async () => {
     try {
       const { data: res } = await activityApi.getMyActivities()
-      if (res.code === 200) setActivities(res.data || [])
+      if (res.code === 200) {
+        // Only show activities that have passed review
+        const eligible = (res.data || []).filter(a =>
+          ['APPROVED', 'IN_PROGRESS', 'REGISTRATION_CLOSED', 'FINISHED'].includes(a.status)
+        )
+        setActivities(eligible)
+      }
     } catch (e) { console.error(e) }
     finally { setLoading(false) }
   }, [])

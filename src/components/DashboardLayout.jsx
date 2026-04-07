@@ -8,8 +8,54 @@ import { userApi } from '../api/user'
 import { notificationApi } from '../api/notification'
 import { announcementApi } from '../api/announcement'
 
+// Module-level cache — survives component remounts during navigation
+let _cachedNotif = 0
+let _cachedAnnounce = 0
+let _cachedDots = {}
+
+const ROLE_THEMES = {
+  ADMIN: {
+    accent: '#C4A574',
+    bg: 'bg-gradient-to-br from-[#e8e0d4] via-[#e0d6c8] to-[#d5c9b8]',
+    sidebar: 'bg-gradient-to-b from-ink-900 via-[#2a2520] to-[#1f1b16]',
+    topBar: 'bg-[#ede5d8]/70',
+    topBorder: 'border-[#C4A574]/20',
+    activeNav: 'bg-[#C4A574]/10 text-[#C4A574]',
+    activeIcon: 'text-[#C4A574]',
+    hoverNav: 'hover:text-parchment-100 hover:bg-[#C4A574]/5',
+    accentRing: 'ring-[#C4A574]',
+    avatarBg: 'bg-[#C4A574]/10',
+    avatarText: 'text-[#C4A574]',
+  },
+  ORGANIZER: {
+    accent: '#5a9ab5',
+    bg: 'bg-gradient-to-br from-[#d8e4ed] via-[#d0dce7] to-[#c4d4e0]',
+    sidebar: 'bg-gradient-to-b from-ink-900 via-[#1a2332] to-[#162029]',
+    topBar: 'bg-[#dfe9f0]/70',
+    topBorder: 'border-[#5a9ab5]/20',
+    activeNav: 'bg-[#5a9ab5]/10 text-[#5a9ab5]',
+    activeIcon: 'text-[#5a9ab5]',
+    hoverNav: 'hover:text-parchment-100 hover:bg-[#5a9ab5]/5',
+    accentRing: 'ring-[#5a9ab5]',
+    avatarBg: 'bg-[#5a9ab5]/10',
+    avatarText: 'text-[#5a9ab5]',
+  },
+  STUDENT: {
+    accent: '#b08a94',
+    bg: 'bg-gradient-to-br from-[#e4dce0] via-[#ddd4d8] to-[#d2c7cc]',
+    sidebar: 'bg-gradient-to-b from-ink-900 via-[#2a2025] to-[#211a1e]',
+    topBar: 'bg-[#e8e0e4]/70',
+    topBorder: 'border-[#b08a94]/20',
+    activeNav: 'bg-[#b08a94]/10 text-[#b08a94]',
+    activeIcon: 'text-[#b08a94]',
+    hoverNav: 'hover:text-parchment-100 hover:bg-[#b08a94]/5',
+    accentRing: 'ring-[#b08a94]',
+    avatarBg: 'bg-[#b08a94]/10',
+    avatarText: 'text-[#b08a94]',
+  },
+}
+
 const NAV_ITEMS = [
-  { path: '/dashboard/profile', label: '个人资料', icon: User },
   { path: '/dashboard/activities', label: '活动广场', icon: CalendarDays },
   { path: '/dashboard/my-activities', label: '我的活动', icon: Ticket },
   { path: '/dashboard/announcements', label: '系统公告', icon: Megaphone },
@@ -23,6 +69,7 @@ const NAV_ITEMS = [
   { path: '/dashboard/categories', label: '分类管理', icon: Tag, role: 'ADMIN' },
   { path: '/dashboard/users', label: '用户管理', icon: Users, role: 'ADMIN' },
   { path: '/dashboard/stats', label: '数据统计', icon: LayoutDashboard, role: 'ADMIN' },
+  { path: '/dashboard/profile', label: '个人资料', icon: User },
 ]
 
 export default function DashboardLayout({ children }) {
@@ -52,9 +99,13 @@ export default function DashboardLayout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
-  const [unreadNotif, setUnreadNotif] = useState(0)
-  const [unreadAnnounce, setUnreadAnnounce] = useState(0)
-  const [dotBadges, setDotBadges] = useState({})
+  const [unreadNotif, _setUnreadNotif] = useState(_cachedNotif)
+  const [unreadAnnounce, _setUnreadAnnounce] = useState(_cachedAnnounce)
+  const [dotBadges, _setDotBadges] = useState(_cachedDots)
+
+  const setUnreadNotif = (v) => _setUnreadNotif(prev => { const next = typeof v === 'function' ? v(prev) : v; _cachedNotif = next; return next })
+  const setUnreadAnnounce = (v) => _setUnreadAnnounce(prev => { const next = typeof v === 'function' ? v(prev) : v; _cachedAnnounce = next; return next })
+  const setDotBadges = (v) => _setDotBadges(prev => { const next = typeof v === 'function' ? v(prev) : v; _cachedDots = next; return next })
 
   const fetchUnreadCounts = useCallback(async () => {
     try {
@@ -73,10 +124,14 @@ export default function DashboardLayout({ children }) {
       }
       if (bRes.data?.code === 200) {
         const b = bRes.data.data || {}
-        const dots = {}
-        if (b.pendingAudit) dots['/dashboard/audit'] = true
-        if (b.pendingRegistrations) dots['/dashboard/registration-review'] = true
-        setDotBadges(dots)
+        setDotBadges(prev => {
+          const next = { ...prev }
+          if (b.pendingAudit) next['/dashboard/audit'] = true
+          else delete next['/dashboard/audit']
+          if (b.pendingRegistrations) next['/dashboard/registration-review'] = true
+          else delete next['/dashboard/registration-review']
+          return next
+        })
       }
     } catch (e) { /* ignore */ }
   }, [])
@@ -111,19 +166,27 @@ export default function DashboardLayout({ children }) {
     }
   }, [fetchUnreadCounts])
 
-  const badgeMap = {
-    '/dashboard/announcements': unreadAnnounce,
-  }
+  const badgeMap = {}
 
-  // Notifications uses dot-only badge (no count), count is shown inside page sidebar filter
+  // Notifications & Announcements use dot-only badge, counts shown inside page filters
   useEffect(() => {
     setDotBadges(prev => {
+      const wantNotif = unreadNotif > 0
+      const wantAnnounce = unreadAnnounce > 0
+      const hasNotif = !!prev['/dashboard/notifications']
+      const hasAnnounce = !!prev['/dashboard/announcements']
+      if (wantNotif === hasNotif && wantAnnounce === hasAnnounce) return prev
       const next = { ...prev }
-      if (unreadNotif > 0) next['/dashboard/notifications'] = true
+      if (wantNotif) next['/dashboard/notifications'] = true
       else delete next['/dashboard/notifications']
+      if (wantAnnounce) next['/dashboard/announcements'] = true
+      else delete next['/dashboard/announcements']
       return next
     })
-  }, [unreadNotif])
+  }, [unreadNotif, unreadAnnounce])
+
+  const primaryRole = roles.includes('ADMIN') ? 'ADMIN' : roles.includes('ORGANIZER') ? 'ORGANIZER' : 'STUDENT'
+  const theme = ROLE_THEMES[primaryRole]
 
   const visibleNav = NAV_ITEMS.filter(item => !item.role || roles.includes(item.role))
 
@@ -134,7 +197,7 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-parchment-200 flex">
+    <div className={`min-h-screen ${theme.bg} flex`}>
       {/* Mobile overlay */}
       <AnimatePresence>
         {mobileOpen && (
@@ -152,7 +215,7 @@ export default function DashboardLayout({ children }) {
       <aside
         className={`
           fixed lg:sticky inset-y-0 left-0 z-50 top-0
-          flex flex-col bg-ink-900 h-screen
+          flex flex-col ${theme.sidebar} h-screen
           transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]
           ${collapsed ? 'w-[72px]' : 'w-[220px]'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
@@ -163,9 +226,9 @@ export default function DashboardLayout({ children }) {
           <Link to="/dashboard/profile" className="flex items-center gap-2 overflow-hidden">
             <h1 className="font-display text-xl font-medium text-parchment-100 tracking-tight whitespace-nowrap">
               {collapsed ? (
-                <span>C<span className="text-bronze">H</span></span>
+                <span>C<span style={{ color: theme.accent }}>H</span></span>
               ) : (
-                <span>Campus<span className="text-bronze">Hub</span></span>
+                <span>Campus<span style={{ color: theme.accent }}>Hub</span></span>
               )}
             </h1>
           </Link>
@@ -183,33 +246,29 @@ export default function DashboardLayout({ children }) {
                 onClick={() => setMobileOpen(false)}
                 className={`
                   group flex items-center gap-3 mx-3 mb-1 rounded-sm
-                  transition-all duration-300
+                  transition-colors duration-300
                   ${collapsed ? 'justify-center px-0 py-3' : 'px-3 py-2.5'}
                   ${active
-                    ? 'bg-bronze/10 text-bronze'
-                    : 'text-parchment-400 hover:text-parchment-100 hover:bg-ink-800'
+                    ? theme.activeNav
+                    : `text-parchment-400 ${theme.hoverNav}`
                   }
                 `}
               >
                 <div className="relative flex-shrink-0">
                   <Icon size={18} strokeWidth={1.5} />
-                  {(badgeMap[item.path] || 0) > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 w-[8px] h-[8px] bg-red-500 rounded-full ring-2 ring-ink-900" />
-                  )}
-                  {dotBadges[item.path] && !(badgeMap[item.path] > 0) && (
-                    <span className="absolute -top-1.5 -right-1.5 w-[8px] h-[8px] bg-red-500 rounded-full ring-2 ring-ink-900" />
+                  {collapsed && (
+                    <span className={`absolute -top-1.5 -right-1.5 w-[7px] h-[7px] rounded-full ring-2 ring-ink-900 transition-opacity duration-200 ${
+                      dotBadges[item.path] ? 'bg-red-500 opacity-100' : 'opacity-0'
+                    }`} />
                   )}
                 </div>
                 {!collapsed && (
-                  <span className="text-[13px] font-sans tracking-wide flex-1">{item.label}</span>
-                )}
-                {!collapsed && (badgeMap[item.path] || 0) > 0 && (
-                  <span className="ml-auto min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-sans font-medium text-white bg-red-500 rounded-full px-1">
-                    {badgeMap[item.path] > 99 ? '99+' : badgeMap[item.path]}
+                  <span className="flex items-center gap-1.5 text-[13px] font-sans tracking-wide flex-1">
+                    <span className={`w-[6px] h-[6px] rounded-full flex-shrink-0 transition-opacity duration-200 ${
+                      dotBadges[item.path] ? 'bg-red-500 opacity-100' : 'opacity-0'
+                    }`} />
+                    {item.label}
                   </span>
-                )}
-                {!collapsed && dotBadges[item.path] && !(badgeMap[item.path] > 0) && (
-                  <span className="ml-auto w-[7px] h-[7px] bg-red-500 rounded-full" />
                 )}
               </Link>
             )
@@ -247,7 +306,7 @@ export default function DashboardLayout({ children }) {
       {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="h-16 flex items-center justify-between px-6 lg:px-10 border-b border-parchment-300/60 bg-parchment-50/50 backdrop-blur-sm">
+        <header className={`h-16 flex items-center justify-between px-6 lg:px-10 border-b ${theme.topBorder} ${theme.topBar} backdrop-blur-sm`}>
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileOpen(true)}
@@ -278,8 +337,8 @@ export default function DashboardLayout({ children }) {
               {user?.avatar ? (
                 <img src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-ink-900 flex items-center justify-center">
-                  <span className="text-[11px] font-sans text-bronze font-medium">
+                <div className={`w-8 h-8 rounded-full bg-ink-900 flex items-center justify-center`}>
+                  <span className={`text-[11px] font-sans ${theme.avatarText} font-medium`}>
                     {(user?.nickname || user?.username || 'U').charAt(0).toUpperCase()}
                   </span>
                 </div>

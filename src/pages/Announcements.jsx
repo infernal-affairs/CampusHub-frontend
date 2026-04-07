@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Megaphone, Pin, Clock, Plus, Pen, Trash2, X, Eye, EyeOff, CheckSquare, Square, ChevronDown, FileText, AlertTriangle, AlertCircle } from 'lucide-react'
+import { Loader2, Megaphone, Pin, Clock, Plus, Pen, Trash2, X, Eye, EyeOff, CheckSquare, Square, ChevronDown, FileText, AlertTriangle, AlertCircle, Mail, MailOpen, Inbox } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { announcementApi } from '../api/announcement'
 import { storage } from '../utils/storage'
@@ -121,9 +121,26 @@ export default function Announcements() {
   const [expanded, setExpanded] = useState(new Set())
   const [sessionRead, setSessionRead] = useState(new Set())
   const [typeFilter, setTypeFilter] = useState('ALL')
+  const [readFilter, setReadFilter] = useState('ALL')
+  const [readIds, setReadIds] = useState(new Set())
+  const [unreadCount, setUnreadCount] = useState(0)
 
   const user = storage.getUser()
   const isAdmin = user?.roles?.includes('ADMIN')
+
+  const fetchReadStatus = async () => {
+    try {
+      const [idsRes, countRes] = await Promise.all([
+        announcementApi.readIds(),
+        announcementApi.unreadCount(),
+      ])
+      if (idsRes.data?.code === 200) setReadIds(new Set(idsRes.data.data || []))
+      if (countRes.data?.code === 200) {
+        const d = countRes.data.data
+        setUnreadCount(typeof d === 'number' ? d : (d?.unreadCount || 0))
+      }
+    } catch (e) { /* ignore */ }
+  }
 
   const fetchAnnouncements = async () => {
     setLoading(true)
@@ -138,6 +155,7 @@ export default function Announcements() {
 
   useEffect(() => {
     fetchAnnouncements()
+    fetchReadStatus()
   }, [])
 
   const toggleExpand = (id) => {
@@ -145,8 +163,10 @@ export default function Announcements() {
       const n = new Set(prev)
       if (n.has(id)) { n.delete(id); return n }
       n.add(id)
-      if (!sessionRead.has(id)) {
+      if (!sessionRead.has(id) && !readIds.has(id)) {
         setSessionRead(r => { const nr = new Set(r); nr.add(id); return nr })
+        setReadIds(r => { const nr = new Set(r); nr.add(id); return nr })
+        setUnreadCount(c => Math.max(0, c - 1))
         announcementApi.markRead(id).catch(() => {})
         window.dispatchEvent(new CustomEvent('badge:update', { detail: { type: 'announcement', delta: -1 } }))
       }
@@ -226,9 +246,15 @@ export default function Announcements() {
     return { total, published, draft, pinned, general, important, urgent }
   }, [announcements])
 
-  const filteredAnnouncements = typeFilter === 'ALL'
-    ? announcements
-    : announcements.filter(a => a.type === typeFilter)
+  const isUnread = (ann) => !readIds.has(ann.id) && !sessionRead.has(ann.id)
+
+  const filteredAnnouncements = announcements
+    .filter(a => typeFilter === 'ALL' || a.type === typeFilter)
+    .filter(a => {
+      if (readFilter === 'UNREAD') return isUnread(a)
+      if (readFilter === 'READ') return !isUnread(a)
+      return true
+    })
 
   return (
     <DashboardLayout>
@@ -307,8 +333,12 @@ export default function Announcements() {
                   <motion.div key={ann.id}
                     initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: idx * 0.04 }}
-                    className={`bg-parchment-50 border transition-all duration-200 ${
-                      selected.has(ann.id) ? 'border-bronze/50 bg-bronze/[0.02]' : 'border-parchment-300/50'
+                    className={`relative border transition-all duration-200 ${
+                      selected.has(ann.id)
+                        ? 'border-bronze/50 bg-bronze/[0.02]'
+                        : isUnread(ann)
+                          ? 'border-l-[3px] border-l-red-400 border-parchment-300/50 bg-parchment-50/90'
+                          : 'border-parchment-300/50 bg-parchment-50'
                     }`}
                   >
                     <div className="p-5 lg:p-6">
@@ -339,7 +369,10 @@ export default function Announcements() {
                         onClick={() => toggleExpand(ann.id)}
                         className="w-full flex items-center gap-2 text-left group"
                       >
-                        <h3 className="font-display text-lg text-ink-900 flex-1">{ann.title}</h3>
+                        {isUnread(ann) && (
+                          <span className="w-[7px] h-[7px] bg-red-500 rounded-full flex-shrink-0" />
+                        )}
+                        <h3 className={`font-display text-lg flex-1 ${isUnread(ann) ? 'text-ink-900 font-semibold' : 'text-ink-900'}`}>{ann.title}</h3>
                         <ChevronDown
                           size={16}
                           className={`text-ink-400 flex-shrink-0 transition-transform duration-200 ${expanded.has(ann.id) ? 'rotate-180' : ''}`}
@@ -438,10 +471,44 @@ export default function Announcements() {
               </div>
             </motion.div>
 
+            {/* Read status filter */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="bg-parchment-50 border border-parchment-300/50 p-6"
+            >
+              <h3 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase mb-4">状态筛选</h3>
+              <div className="space-y-1">
+                {[
+                  { key: 'ALL', label: '全部', icon: Inbox, count: announcements.length },
+                  { key: 'UNREAD', label: '未读', icon: Mail, count: unreadCount },
+                  { key: 'READ', label: '已读', icon: MailOpen, count: announcements.length - unreadCount },
+                ].map(f => (
+                  <button
+                    key={f.key}
+                    onClick={() => setReadFilter(f.key)}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-sans transition-all duration-200 ${
+                      readFilter === f.key
+                        ? 'bg-bronze/8 text-bronze'
+                        : 'text-ink-500 hover:text-ink-800 hover:bg-parchment-100'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <f.icon size={13} />
+                      {f.label}
+                    </span>
+                    <span className={`text-[12px] ${f.key === 'UNREAD' && f.count > 0 ? 'min-w-[18px] h-[18px] flex items-center justify-center bg-red-500 text-white rounded-full px-1 text-[10px] font-medium' : ''}`}>
+                      {f.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+
             {/* Type filter */}
             <motion.div
               initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
               className="bg-parchment-50 border border-parchment-300/50 p-6"
             >
               <h3 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase mb-4">类型筛选</h3>
@@ -475,7 +542,7 @@ export default function Announcements() {
             {annStats.total > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
+                transition={{ duration: 0.5, delay: 0.35 }}
                 className="bg-parchment-50 border border-parchment-300/50 p-6"
               >
                 <h3 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase mb-4">类型分布</h3>
