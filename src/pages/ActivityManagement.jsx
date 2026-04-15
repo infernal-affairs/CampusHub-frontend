@@ -57,6 +57,7 @@ function DateTimeInput({ label, value, onChange, required }) {
 
 function ActivityFormModal({ activity, categories, onClose, onSaved }) {
   const isEdit = !!activity
+  const isOnline = isEdit && ['APPROVED', 'IN_PROGRESS', 'REGISTRATION_CLOSED'].includes(activity?.status)
   const [form, setForm] = useState({
     title: activity?.title || '',
     description: activity?.description || '',
@@ -131,25 +132,34 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
           <X size={18} />
         </button>
 
-        <h3 className="font-display text-xl text-ink-900 mb-1">{isEdit ? '编辑活动' : '创建活动'}</h3>
+        <h3 className="font-display text-xl text-ink-900 mb-1">{isOnline ? '修改活动（限时间/地点/人数）' : isEdit ? '编辑活动' : '创建活动'}</h3>
         <div className="w-8 h-px bg-bronze/40 mb-6" />
+        {isOnline && (
+          <div className="mb-4 px-3 py-2 text-[12px] font-sans text-blue-700 bg-blue-50/60 border border-blue-100">
+            已上线活动仅可修改时间、地点和最大人数，保存后将暂停报名并提交管理员重新审核。
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动名称</label>
-            <input value={form.title} onChange={update('title')} required
-              className="auth-input !py-2" placeholder="请输入活动名称" />
-          </div>
+          {!isOnline && (
+            <div>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">活动名称</label>
+              <input value={form.title} onChange={update('title')} required
+                className="auth-input !py-2" placeholder="请输入活动名称" />
+            </div>
+          )}
 
-          <div>
-            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动分类</label>
-            <select value={form.categoryId} onChange={update('categoryId')} required
-              className="w-full py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans focus:outline-none focus:border-bronze transition-colors duration-300 appearance-none cursor-pointer"
-            >
-              <option value="">请选择分类</option>
-              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </div>
+          {!isOnline && (
+            <div>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">活动分类</label>
+              <select value={form.categoryId} onChange={update('categoryId')} required
+                className="w-full py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans focus:outline-none focus:border-bronze transition-colors duration-300 appearance-none cursor-pointer"
+              >
+                <option value="">请选择分类</option>
+                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">活动地点</label>
@@ -173,74 +183,80 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
           <DateTimeInput label="报名截止" value={form.registrationDeadline}
             onChange={(v) => setForm(f => ({ ...f, registrationDeadline: v }))} />
 
-          <div>
-            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动海报</label>
-            <div className="flex items-center gap-4">
-              {form.posterUrl ? (
-                <div className="relative w-24 h-24 border border-parchment-300/50 overflow-hidden">
-                  <img src={form.posterUrl} alt="海报" className="w-full h-full object-cover" />
-                  <button type="button" onClick={() => setForm(prev => ({ ...prev, posterUrl: '' }))}
-                    className="absolute top-0.5 right-0.5 w-5 h-5 flex items-center justify-center bg-ink-900/60 text-parchment-50 hover:bg-red-600 transition-colors">
-                    <X size={10} />
-                  </button>
-                </div>
-              ) : (
-                <label className="w-24 h-24 flex flex-col items-center justify-center border border-dashed border-parchment-400 text-ink-400 hover:text-bronze hover:border-bronze cursor-pointer transition-colors">
-                  {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
-                  <span className="text-[10px] mt-1">{uploading ? '上传中...' : '上传海报'}</span>
-                  <input type="file" accept="image/*" onChange={handlePosterUpload} className="hidden" disabled={uploading} />
-                </label>
-              )}
-              <p className="text-[11px] font-sans text-ink-400">支持 JPG/PNG，不超过 10MB</p>
+          {!isOnline && (
+            <div>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">活动海报</label>
+              <div className="flex items-center gap-4">
+                {form.posterUrl ? (
+                  <div className="relative w-24 h-24 border border-parchment-300/50 overflow-hidden">
+                    <img src={form.posterUrl} alt="海报" className="w-full h-full object-cover" />
+                    <button type="button" onClick={() => setForm(prev => ({ ...prev, posterUrl: '' }))}
+                      className="absolute top-0.5 right-0.5 w-5 h-5 flex items-center justify-center bg-ink-900/60 text-parchment-50 hover:bg-red-600 transition-colors">
+                      <X size={10} />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="w-24 h-24 flex flex-col items-center justify-center border border-dashed border-parchment-400 text-ink-400 hover:text-bronze hover:border-bronze cursor-pointer transition-colors">
+                    {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
+                    <span className="text-[10px] mt-1">{uploading ? '上传中...' : '上传海报'}</span>
+                    <input type="file" accept="image/*" onChange={handlePosterUpload} className="hidden" disabled={uploading} />
+                  </label>
+                )}
+                <p className="text-[11px] font-sans text-ink-400">支持 JPG/PNG，不超过 10MB</p>
+              </div>
             </div>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-[11px] font-sans text-ink-400 mb-1">活动详情</label>
-            <textarea value={form.description} onChange={update('description')} rows={4}
-              className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
-              placeholder="详细描述活动内容..." />
-          </div>
+          {!isOnline && (
+            <div>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">活动详情</label>
+              <textarea value={form.description} onChange={update('description')} rows={4}
+                className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+                placeholder="详细描述活动内容..." />
+            </div>
+          )}
 
           {/* 报名筛选问题 */}
-          <div>
-            <label className="block text-[11px] font-sans text-ink-400 mb-1 flex items-center gap-1">
-              <HelpCircle size={12} /> 报名筛选问题（可选）
-            </label>
-            <p className="text-[11px] font-sans text-ink-400 mb-2">设置后，报名者需回答这些问题，您可在报名审核中查看回答</p>
-            {form.questions.map((q, i) => (
-              <div key={i} className="flex items-center gap-2 mb-2">
-                <span className="text-[11px] font-sans text-ink-400 w-4 text-right">{i + 1}.</span>
-                <input
-                  value={q}
-                  onChange={(e) => {
-                    const qs = [...form.questions]
-                    qs[i] = e.target.value
+          {!isOnline && (
+            <div>
+              <label className="block text-[11px] font-sans text-ink-400 mb-1 flex items-center gap-1">
+                <HelpCircle size={12} /> 报名筛选问题（可选）
+              </label>
+              <p className="text-[11px] font-sans text-ink-400 mb-2">设置后，报名者需回答这些问题，您可在报名审核中查看回答</p>
+              {form.questions.map((q, i) => (
+                <div key={i} className="flex items-center gap-2 mb-2">
+                  <span className="text-[11px] font-sans text-ink-400 w-4 text-right">{i + 1}.</span>
+                  <input
+                    value={q}
+                    onChange={(e) => {
+                      const qs = [...form.questions]
+                      qs[i] = e.target.value
+                      setForm({ ...form, questions: qs })
+                    }}
+                    className="auth-input !py-1.5 flex-1"
+                    placeholder={`问题 ${i + 1}`}
+                  />
+                  <button type="button" onClick={() => {
+                    const qs = form.questions.filter((_, j) => j !== i)
                     setForm({ ...form, questions: qs })
-                  }}
-                  className="auth-input !py-1.5 flex-1"
-                  placeholder={`问题 ${i + 1}`}
-                />
-                <button type="button" onClick={() => {
-                  const qs = form.questions.filter((_, j) => j !== i)
-                  setForm({ ...form, questions: qs })
-                }} className="text-ink-400 hover:text-red-500 transition-colors">
-                  <X size={14} />
-                </button>
-              </div>
-            ))}
-            <button type="button" onClick={() => setForm({ ...form, questions: [...form.questions, ''] })}
-              className="text-[12px] font-sans text-bronze hover:text-bronze/80 transition-colors flex items-center gap-1 mt-1">
-              <Plus size={12} /> 添加问题
-            </button>
-          </div>
+                  }} className="text-ink-400 hover:text-red-500 transition-colors">
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+              <button type="button" onClick={() => setForm({ ...form, questions: [...form.questions, ''] })}
+                className="text-[12px] font-sans text-bronze hover:text-bronze/80 transition-colors flex items-center gap-1 mt-1">
+                <Plus size={12} /> 添加问题
+              </button>
+            </div>
+          )}
 
           {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
 
           <div className="pt-2">
             <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
               {loading && <Loader2 size={14} className="animate-spin" />}
-              {loading ? '保存中...' : isEdit ? '保存修改' : '创建活动'}
+              {loading ? '保存中...' : isOnline ? '提交修改并重新审核' : isEdit ? '保存修改' : '创建活动'}
             </button>
           </div>
         </form>
@@ -404,9 +420,18 @@ export default function ActivityManagement() {
                         </>
                       )}
                       {['APPROVED', 'IN_PROGRESS', 'REGISTRATION_CLOSED'].includes(act.status) && (
-                        <button onClick={() => handleWithdraw(act.id)} disabled={actionLoading === `withdraw-${act.id}`}
-                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-orange-200 text-orange-500 hover:bg-orange-50 transition-all duration-300 disabled:opacity-40"
-                        >{actionLoading === `withdraw-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}下架</button>
+                        <>
+                          <button onClick={() => {
+                            if (window.confirm('修改已上线活动将暂停报名并提交管理员重新审核，确认继续？')) {
+                              setEditTarget(act); setShowForm(true)
+                            }
+                          }}
+                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-blue-200 text-blue-500 hover:bg-blue-50 transition-all duration-300"
+                          ><Pen size={12} />修改</button>
+                          <button onClick={() => handleWithdraw(act.id)} disabled={actionLoading === `withdraw-${act.id}`}
+                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-orange-200 text-orange-500 hover:bg-orange-50 transition-all duration-300 disabled:opacity-40"
+                          >{actionLoading === `withdraw-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}下架</button>
+                        </>
                       )}
                       {['FINISHED', 'CANCELLED'].includes(act.status) && (
                         <button onClick={() => handleDelete(act.id)} disabled={actionLoading === `delete-${act.id}`}

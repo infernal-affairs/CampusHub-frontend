@@ -1,9 +1,10 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Loader2, Clock, Copy, Check, Ticket, CalendarDays, CheckCircle2, Timer, XCircle, ArrowRight } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Loader2, Clock, Copy, Check, Ticket, CalendarDays, CheckCircle2, Timer, XCircle, ArrowRight, MessageSquare, Send, X } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
+import { messageApi } from '../api/message'
 
 function formatDate(str) {
   if (!str) return '-'
@@ -15,6 +16,11 @@ export default function MyActivities() {
   const [loading, setLoading] = useState(true)
   const [copiedId, setCopiedId] = useState(null)
   const [filter, setFilter] = useState('ALL')
+  const [tempChat, setTempChat] = useState(null) // { activityId, organizerId, activityTitle }
+  const [tempMessages, setTempMessages] = useState([])
+  const [tempInput, setTempInput] = useState('')
+  const [tempSending, setTempSending] = useState(false)
+  const tempEndRef = useRef(null)
 
   const fetchData = async () => {
     try {
@@ -107,6 +113,16 @@ export default function MyActivities() {
                           )}
                         </div>
                       </div>
+
+                      {/* Contact organizer */}
+                      {reg.status === 'REGISTERED' && reg.creatorId && (
+                        <button
+                          onClick={() => setTempChat({ activityId: reg.activityId, organizerId: reg.creatorId, activityTitle: reg.activityTitle })}
+                          className="px-3 py-1.5 text-[12px] font-sans text-bronze bg-bronze/10 hover:bg-bronze/20 transition-colors flex items-center gap-1 flex-shrink-0"
+                        >
+                          <MessageSquare size={13} />联系组织者
+                        </button>
+                      )}
 
                       {/* Checkin code */}
                       {reg.status === 'REGISTERED' && reg.checkinCode && (
@@ -237,6 +253,122 @@ export default function MyActivities() {
           </div>
         </div>
       </div>
+      {/* Temp Chat Modal */}
+      <TempChatModal
+        tempChat={tempChat}
+        onClose={async () => {
+          if (tempChat) {
+            try { await messageApi.deleteTempConversation(tempChat.activityId, tempChat.organizerId) } catch (e) {}
+          }
+          setTempChat(null)
+          setTempMessages([])
+          setTempInput('')
+        }}
+        messages={tempMessages}
+        setMessages={setTempMessages}
+        input={tempInput}
+        setInput={setTempInput}
+        sending={tempSending}
+        setSending={setTempSending}
+        endRef={tempEndRef}
+      />
     </DashboardLayout>
+  )
+}
+
+function TempChatModal({ tempChat, onClose, messages, setMessages, input, setInput, sending, setSending, endRef }) {
+  const fetchMessages = useCallback(async () => {
+    if (!tempChat) return
+    try {
+      const { data: res } = await messageApi.getTempMessages(tempChat.activityId, tempChat.organizerId)
+      if (res.code === 200) setMessages(res.data || [])
+    } catch (e) { console.error(e) }
+  }, [tempChat, setMessages])
+
+  useEffect(() => {
+    if (!tempChat) return
+    fetchMessages()
+    const interval = setInterval(fetchMessages, 3000)
+    return () => clearInterval(interval)
+  }, [tempChat, fetchMessages])
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, endRef])
+
+  const handleSend = async () => {
+    if (!input.trim() || !tempChat || sending) return
+    setSending(true)
+    try {
+      const { data: res } = await messageApi.sendTemp(tempChat.organizerId, tempChat.activityId, input.trim())
+      if (res.code === 200) { setInput(''); fetchMessages() }
+      else alert(res.message)
+    } catch (e) { console.error(e) }
+    finally { setSending(false) }
+  }
+
+  return (
+    <AnimatePresence>
+      {tempChat && (
+        <motion.div
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+        >
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+            className="bg-white w-[420px] max-h-[520px] shadow-2xl flex flex-col"
+          >
+            <div className="px-4 py-3 border-b border-parchment-300/50 flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-[15px] text-ink-900">临时对话</h3>
+                <p className="text-[11px] text-ink-400 mt-0.5">{tempChat.activityTitle}</p>
+              </div>
+              <button onClick={onClose} className="text-ink-400 hover:text-ink-700 transition-colors">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2" style={{ minHeight: 200, maxHeight: 340 }}>
+              {messages.length === 0 && (
+                <div className="py-8 text-center text-[12px] text-ink-400">暂无消息，发送第一条消息吧</div>
+              )}
+              {messages.map(msg => (
+                <div key={msg.id} className={`flex ${msg.isMine ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[75%] px-3 py-2 text-[13px] font-sans ${
+                    msg.isMine ? 'bg-ink-900 text-parchment-100' : 'bg-parchment-100 border border-parchment-300/50 text-ink-800'
+                  }`}>
+                    <div className="whitespace-pre-wrap break-words">{msg.content}</div>
+                    <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-parchment-400' : 'text-ink-300'}`}>
+                      {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <div ref={endRef} />
+            </div>
+
+            <div className="px-4 py-3 border-t border-parchment-300/50">
+              <div className="flex gap-2">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                  placeholder="输入消息（仅支持文字）..."
+                  className="flex-1 px-3 py-2 text-[13px] font-sans bg-parchment-50 border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                />
+                <button
+                  onClick={handleSend}
+                  disabled={sending || !input.trim()}
+                  className="px-4 py-2 bg-ink-900 text-parchment-100 hover:bg-ink-700 transition-colors disabled:opacity-50"
+                >
+                  <Send size={14} />
+                </button>
+              </div>
+              <p className="text-[10px] text-ink-300 mt-2">关闭窗口后消息将被清除</p>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

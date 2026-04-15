@@ -48,6 +48,13 @@ export const activityApi = {
   toggleCategory: (id, enabled) => api.put(`/categories/${id}/status`, null, { params: { enabled: enabled ? 1 : 0 } }),
   deleteCategory: (id) => api.delete(`/categories/${id}`),
 
+  // 活动问答
+  getQaList: (id) => api.get(`/activities/${id}/qa`),
+  getReplies: (id, questionId) => api.get(`/activities/${id}/qa/${questionId}/replies`),
+  askQuestion: (id, content) => api.post(`/activities/${id}/qa`, { content }),
+  replyQuestion: (id, questionId, content) => api.post(`/activities/${id}/qa/${questionId}/replies`, { content }),
+  deleteQa: (id, qaId) => api.delete(`/activities/${id}/qa/${qaId}`),
+
   // 文件上传
   uploadPoster: (file) => {
     const formData = new FormData()

@@ -25,7 +25,7 @@ export default function InputField({
       className="relative"
     >
       {label && (
-        <label className="block text-[12px] font-sans font-medium text-ink-500 mb-1">
+        <label className="block text-[12px] font-sans font-medium text-parchment-300/60 mb-1">
           {label}
         </label>
       )}
@@ -42,7 +42,7 @@ export default function InputField({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-ink-400 hover:text-ink-600 transition-colors"
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-parchment-300/40 hover:text-parchment-200 transition-colors"
             tabIndex={-1}
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -58,7 +58,7 @@ export default function InputField({
         <motion.p
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-1.5 text-[12px] text-red-500 font-sans"
+          className="mt-1.5 text-[12px] text-red-400 font-sans"
         >
           {error}
         </motion.p>

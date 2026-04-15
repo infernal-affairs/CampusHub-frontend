@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck } from 'lucide-react'
+import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck, Home, MessageCircle } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { authApi } from '../api/auth'
 import { userApi } from '../api/user'
 import { notificationApi } from '../api/notification'
 import { announcementApi } from '../api/announcement'
+import { messageApi } from '../api/message'
 
 // Module-level cache — survives component remounts during navigation
 let _cachedNotif = 0
@@ -15,51 +16,54 @@ let _cachedDots = {}
 
 const ROLE_THEMES = {
   ADMIN: {
-    accent: '#C4A574',
-    bg: 'bg-gradient-to-br from-[#e8e0d4] via-[#e0d6c8] to-[#d5c9b8]',
-    sidebar: 'bg-gradient-to-b from-ink-900 via-[#2a2520] to-[#1f1b16]',
-    topBar: 'bg-[#ede5d8]/70',
-    topBorder: 'border-[#C4A574]/20',
-    activeNav: 'bg-[#C4A574]/10 text-[#C4A574]',
-    activeIcon: 'text-[#C4A574]',
-    hoverNav: 'hover:text-parchment-100 hover:bg-[#C4A574]/5',
-    accentRing: 'ring-[#C4A574]',
-    avatarBg: 'bg-[#C4A574]/10',
-    avatarText: 'text-[#C4A574]',
+    accent: '#607B8A',
+    bg: 'bg-gradient-to-br from-[#dfe4e8] via-[#d8dde2] to-[#cdd4da]',
+    sidebar: 'bg-gradient-to-b from-ink-900 via-[#1e2730] to-[#182028]',
+    topBar: 'bg-[#e3e8ec]/70',
+    topBorder: 'border-[#607B8A]/20',
+    activeNav: 'bg-[#607B8A]/10 text-[#607B8A]',
+    activeIcon: 'text-[#607B8A]',
+    hoverNav: 'hover:text-parchment-100 hover:bg-[#607B8A]/5',
+    accentRing: 'ring-[#607B8A]',
+    avatarBg: 'bg-[#607B8A]/10',
+    avatarText: 'text-[#607B8A]',
   },
   ORGANIZER: {
-    accent: '#5a9ab5',
-    bg: 'bg-gradient-to-br from-[#d8e4ed] via-[#d0dce7] to-[#c4d4e0]',
-    sidebar: 'bg-gradient-to-b from-ink-900 via-[#1a2332] to-[#162029]',
-    topBar: 'bg-[#dfe9f0]/70',
-    topBorder: 'border-[#5a9ab5]/20',
-    activeNav: 'bg-[#5a9ab5]/10 text-[#5a9ab5]',
-    activeIcon: 'text-[#5a9ab5]',
-    hoverNav: 'hover:text-parchment-100 hover:bg-[#5a9ab5]/5',
-    accentRing: 'ring-[#5a9ab5]',
-    avatarBg: 'bg-[#5a9ab5]/10',
-    avatarText: 'text-[#5a9ab5]',
+    accent: '#4D8A84',
+    bg: 'bg-gradient-to-br from-[#d8e4e2] via-[#d0dcd9] to-[#c4d4d0]',
+    sidebar: 'bg-gradient-to-b from-ink-900 via-[#18282a] to-[#142224]',
+    topBar: 'bg-[#dde8e6]/70',
+    topBorder: 'border-[#4D8A84]/20',
+    activeNav: 'bg-[#4D8A84]/10 text-[#4D8A84]',
+    activeIcon: 'text-[#4D8A84]',
+    hoverNav: 'hover:text-parchment-100 hover:bg-[#4D8A84]/5',
+    accentRing: 'ring-[#4D8A84]',
+    avatarBg: 'bg-[#4D8A84]/10',
+    avatarText: 'text-[#4D8A84]',
   },
   STUDENT: {
-    accent: '#b08a94',
-    bg: 'bg-gradient-to-br from-[#e4dce0] via-[#ddd4d8] to-[#d2c7cc]',
-    sidebar: 'bg-gradient-to-b from-ink-900 via-[#2a2025] to-[#211a1e]',
-    topBar: 'bg-[#e8e0e4]/70',
-    topBorder: 'border-[#b08a94]/20',
-    activeNav: 'bg-[#b08a94]/10 text-[#b08a94]',
-    activeIcon: 'text-[#b08a94]',
-    hoverNav: 'hover:text-parchment-100 hover:bg-[#b08a94]/5',
-    accentRing: 'ring-[#b08a94]',
-    avatarBg: 'bg-[#b08a94]/10',
-    avatarText: 'text-[#b08a94]',
+    accent: '#8C7468',
+    bg: 'bg-gradient-to-br from-[#e6e0dc] via-[#dfd8d4] to-[#d4ccc6]',
+    sidebar: 'bg-gradient-to-b from-ink-900 via-[#2a221e] to-[#221c18]',
+    topBar: 'bg-[#eae4e0]/70',
+    topBorder: 'border-[#8C7468]/20',
+    activeNav: 'bg-[#8C7468]/10 text-[#8C7468]',
+    activeIcon: 'text-[#8C7468]',
+    hoverNav: 'hover:text-parchment-100 hover:bg-[#8C7468]/5',
+    accentRing: 'ring-[#8C7468]',
+    avatarBg: 'bg-[#8C7468]/10',
+    avatarText: 'text-[#8C7468]',
   },
 }
 
 const NAV_ITEMS = [
+  { path: '/dashboard/home', label: '首页', icon: Home },
   { path: '/dashboard/activities', label: '活动广场', icon: CalendarDays },
   { path: '/dashboard/my-activities', label: '我的活动', icon: Ticket },
   { path: '/dashboard/announcements', label: '系统公告', icon: Megaphone },
   { path: '/dashboard/notifications', label: '消息通知', icon: Bell },
+  { path: '/dashboard/friends', label: '好友', icon: Users, hideForRole: 'ADMIN' },
+  { path: '/dashboard/messages', label: '私信', icon: MessageCircle, hideForRole: 'ADMIN' },
   { path: '/dashboard/activity-manage', label: '活动管理', icon: ClipboardList, role: 'ORGANIZER' },
   { path: '/dashboard/registration-review', label: '报名审核', icon: UserCheck, role: 'ORGANIZER' },
   { path: '/dashboard/checkin-manage', label: '签到管理', icon: ClipboardCheck, role: 'ORGANIZER' },
@@ -130,6 +134,10 @@ export default function DashboardLayout({ children }) {
           else delete next['/dashboard/audit']
           if (b.pendingRegistrations) next['/dashboard/registration-review'] = true
           else delete next['/dashboard/registration-review']
+          if (b.unreadMessages > 0) next['/dashboard/messages'] = true
+          else delete next['/dashboard/messages']
+          if (b.pendingFriendRequests > 0) next['/dashboard/friends'] = true
+          else delete next['/dashboard/friends']
           return next
         })
       }
@@ -188,7 +196,11 @@ export default function DashboardLayout({ children }) {
   const primaryRole = roles.includes('ADMIN') ? 'ADMIN' : roles.includes('ORGANIZER') ? 'ORGANIZER' : 'STUDENT'
   const theme = ROLE_THEMES[primaryRole]
 
-  const visibleNav = NAV_ITEMS.filter(item => !item.role || roles.includes(item.role))
+  const visibleNav = NAV_ITEMS.filter(item => {
+    if (item.role && !roles.includes(item.role)) return false
+    if (item.hideForRole && roles.includes(item.hideForRole)) return false
+    return true
+  })
 
   const handleLogout = async () => {
     try { await authApi.logout() } catch (_) { }

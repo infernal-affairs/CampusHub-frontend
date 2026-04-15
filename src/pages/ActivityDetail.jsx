@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X, Download, HelpCircle } from 'lucide-react'
+import { Loader2, MapPin, Clock, Users, Star, ArrowLeft, Copy, Check, X, Download, HelpCircle, MessageCircle, Send, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 import { storage } from '../utils/storage'
@@ -111,6 +111,12 @@ export default function ActivityDetail() {
   const [showRegModal, setShowRegModal] = useState(false)
   const [regAnswers, setRegAnswers] = useState({})
   const [regStatus, setRegStatus] = useState(null)
+  const [qaList, setQaList] = useState([])
+  const [qaInput, setQaInput] = useState('')
+  const [qaLoading, setQaLoading] = useState(false)
+  const [expandedQ, setExpandedQ] = useState(null)
+  const [replies, setReplies] = useState({})
+  const [replyInputs, setReplyInputs] = useState({})
 
   const user = storage.getUser()
 
@@ -151,7 +157,52 @@ export default function ActivityDetail() {
     } catch (e) { /* not registered */ }
   }
 
-  useEffect(() => { fetchActivity(); fetchFeedback(); fetchRegStatus() }, [id])
+  const fetchQa = useCallback(async () => {
+    try {
+      const { data: res } = await activityApi.getQaList(id)
+      if (res.code === 200) setQaList(res.data || [])
+    } catch (e) { /* ignore */ }
+  }, [id])
+
+  const fetchReplies = async (questionId) => {
+    try {
+      const { data: res } = await activityApi.getReplies(id, questionId)
+      if (res.code === 200) setReplies(prev => ({ ...prev, [questionId]: res.data || [] }))
+    } catch (e) { /* ignore */ }
+  }
+
+  const handleAskQuestion = async () => {
+    if (!qaInput.trim() || qaLoading) return
+    setQaLoading(true)
+    try {
+      const { data: res } = await activityApi.askQuestion(id, qaInput.trim())
+      if (res.code === 200) { setQaInput(''); fetchQa() }
+      else showMsg(res.message, 'error')
+    } catch (e) { console.error(e) }
+    finally { setQaLoading(false) }
+  }
+
+  const handleReply = async (questionId) => {
+    const text = (replyInputs[questionId] || '').trim()
+    if (!text) return
+    try {
+      const { data: res } = await activityApi.replyQuestion(id, questionId, text)
+      if (res.code === 200) {
+        setReplyInputs(prev => ({ ...prev, [questionId]: '' }))
+        fetchReplies(questionId)
+        fetchQa()
+      }
+    } catch (e) { console.error(e) }
+  }
+
+  const handleDeleteQa = async (qaId) => {
+    try {
+      const { data: res } = await activityApi.deleteQa(id, qaId)
+      if (res.code === 200) { fetchQa() }
+    } catch (e) { console.error(e) }
+  }
+
+  useEffect(() => { fetchActivity(); fetchFeedback(); fetchRegStatus(); fetchQa() }, [id, fetchQa])
 
   const showMsg = (text, type = 'success') => {
     setMsg({ text, type })
@@ -576,6 +627,130 @@ export default function ActivityDetail() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Q&A Section */}
+      <div className="mt-5 bg-parchment-50 border border-parchment-300/50 p-6 lg:p-8">
+        <div className="flex items-center gap-2 mb-4">
+          <MessageCircle size={15} className="text-ink-400" />
+          <h3 className="text-[11px] font-sans text-ink-400">活动问答 ({qaList.length})</h3>
+        </div>
+
+        {/* Ask question input */}
+        <div className="flex gap-2 mb-5">
+          <input
+            value={qaInput}
+            onChange={(e) => setQaInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleAskQuestion()}
+            placeholder="提问关于这个活动的问题..."
+            className="flex-1 px-3 py-2 text-[13px] font-sans bg-parchment-100/50 border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+          />
+          <button
+            onClick={handleAskQuestion}
+            disabled={qaLoading || !qaInput.trim()}
+            className="px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40 flex items-center gap-1.5"
+          >
+            {qaLoading ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+            提问
+          </button>
+        </div>
+
+        {/* Question list */}
+        {qaList.length === 0 ? (
+          <p className="text-[13px] font-sans text-ink-400 py-3">暂无问答，成为第一个提问的人</p>
+        ) : (
+          <div className="space-y-3">
+            {qaList.map(q => (
+              <div key={q.id} className="border border-parchment-300/40 bg-parchment-100/30">
+                <div className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        {q.avatar ? (
+                          <img src={q.avatar} className="w-5 h-5 rounded-full object-cover" alt="" />
+                        ) : (
+                          <div className="w-5 h-5 rounded-full bg-parchment-300 flex items-center justify-center text-[10px] text-ink-500">{(q.nickname || '?')[0]}</div>
+                        )}
+                        <span className="text-[12px] font-sans text-ink-500">{q.nickname || '匿名'}</span>
+                        <span className="text-[11px] font-sans text-ink-300">{q.createdAt ? new Date(q.createdAt).toLocaleDateString('zh-CN') : ''}</span>
+                      </div>
+                      <p className="text-[13px] font-sans text-ink-700 leading-relaxed">{q.content}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {(q.userId === user?.id || user?.roles?.includes('ADMIN')) && (
+                        <button onClick={() => handleDeleteQa(q.id)} className="text-ink-300 hover:text-red-500 transition-colors">
+                          <Trash2 size={13} />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => {
+                          if (expandedQ === q.id) { setExpandedQ(null) } else {
+                            setExpandedQ(q.id)
+                            if (!replies[q.id]) fetchReplies(q.id)
+                          }
+                        }}
+                        className="flex items-center gap-1 text-[11px] font-sans text-ink-400 hover:text-bronze transition-colors"
+                      >
+                        {q.replyCount || 0} 回复
+                        {expandedQ === q.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Replies */}
+                <AnimatePresence>
+                  {expandedQ === q.id && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden border-t border-parchment-300/40"
+                    >
+                      <div className="px-4 py-3 bg-parchment-50/50">
+                        {(replies[q.id] || []).length === 0 && (
+                          <p className="text-[12px] font-sans text-ink-300 mb-2">暂无回复</p>
+                        )}
+                        {(replies[q.id] || []).map(r => (
+                          <div key={r.id} className="flex items-start gap-2 mb-2.5 last:mb-0">
+                            {r.avatar ? (
+                              <img src={r.avatar} className="w-4 h-4 rounded-full object-cover mt-0.5" alt="" />
+                            ) : (
+                              <div className="w-4 h-4 rounded-full bg-parchment-300 flex items-center justify-center text-[9px] text-ink-500 mt-0.5 shrink-0">{(r.nickname || '?')[0]}</div>
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[11px] font-sans text-ink-500 font-medium">{r.nickname || '匿名'}</span>
+                                <span className="text-[10px] font-sans text-ink-300">{r.createdAt ? new Date(r.createdAt).toLocaleDateString('zh-CN') : ''}</span>
+                                {(r.userId === user?.id || user?.roles?.includes('ADMIN')) && (
+                                  <button onClick={() => { handleDeleteQa(r.id); fetchReplies(q.id) }} className="text-ink-300 hover:text-red-500 transition-colors ml-auto">
+                                    <Trash2 size={11} />
+                                  </button>
+                                )}
+                              </div>
+                              <p className="text-[12px] font-sans text-ink-600">{r.content}</p>
+                            </div>
+                          </div>
+                        ))}
+                        {/* Reply input */}
+                        <div className="flex gap-2 mt-3">
+                          <input
+                            value={replyInputs[q.id] || ''}
+                            onChange={(e) => setReplyInputs(prev => ({ ...prev, [q.id]: e.target.value }))}
+                            onKeyDown={(e) => e.key === 'Enter' && handleReply(q.id)}
+                            placeholder="回复..."
+                            className="flex-1 px-2.5 py-1.5 text-[12px] font-sans bg-white border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                          />
+                          <button onClick={() => handleReply(q.id)} disabled={!(replyInputs[q.id] || '').trim()}
+                            className="px-3 py-1.5 text-[11px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40">
+                            回复
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Registration questions modal */}

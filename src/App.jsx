@@ -17,6 +17,9 @@ import AdminActivityManagement from './pages/AdminActivityManagement'
 import RegistrationReview from './pages/RegistrationReview'
 import CheckinManagement from './pages/CheckinManagement'
 import OrganizerDashboard from './pages/OrganizerDashboard'
+import Home from './pages/Home'
+import Messages from './pages/Messages'
+import Friends from './pages/Friends'
 import { storage } from './utils/storage'
 
 function RequireAuth({ children }) {
@@ -27,7 +30,7 @@ function RequireAuth({ children }) {
 
 function RequireRole({ children, role }) {
   const user = storage.getUser()
-  if (!user?.roles?.includes(role)) return <Navigate to="/dashboard/profile" replace />
+  if (!user?.roles?.includes(role)) return <Navigate to="/dashboard/home" replace />
   return children
 }
 
@@ -40,12 +43,15 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
+        <Route path="/dashboard/home" element={<RequireAuth><Home /></RequireAuth>} />
         <Route path="/dashboard/profile" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/dashboard/activities" element={<RequireAuth><ActivityList /></RequireAuth>} />
         <Route path="/dashboard/activities/:id" element={<RequireAuth><ActivityDetail /></RequireAuth>} />
         <Route path="/dashboard/my-activities" element={<RequireAuth><MyActivities /></RequireAuth>} />
         <Route path="/dashboard/announcements" element={<RequireAuth><Announcements /></RequireAuth>} />
         <Route path="/dashboard/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
+        <Route path="/dashboard/messages" element={<RequireAuth><Messages /></RequireAuth>} />
+        <Route path="/dashboard/friends" element={<RequireAuth><Friends /></RequireAuth>} />
 
         <Route path="/dashboard/activity-manage" element={<RequireAuth><RequireRole role="ORGANIZER"><ActivityManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/registration-review" element={<RequireAuth><RequireRole role="ORGANIZER"><RegistrationReview /></RequireRole></RequireAuth>} />
@@ -57,7 +63,7 @@ export default function App() {
         <Route path="/dashboard/users" element={<RequireAuth><RequireRole role="ADMIN"><UserManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/stats" element={<RequireAuth><RequireRole role="ADMIN"><AdminDashboard /></RequireRole></RequireAuth>} />
 
-        <Route path="/dashboard" element={<Navigate to="/dashboard/activities" replace />} />
+        <Route path="/dashboard" element={<Navigate to="/dashboard/home" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

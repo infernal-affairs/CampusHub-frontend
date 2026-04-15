@@ -30,32 +30,32 @@
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px #FDFCFA inset;
-    -webkit-text-fill-color: #1C1917;
+    -webkit-box-shadow: 0 0 0 1000px rgba(30,26,22,0.8) inset;
+    -webkit-text-fill-color: #F7F5F2;
     transition: background-color 5000s ease-in-out 0s;
   }
 }
 
 @layer components {
   .auth-input {
-    @apply w-full px-0 py-3 bg-transparent border-0 border-b border-ink-300
-           text-ink-900 text-[15px] font-sans
-           placeholder:text-ink-400 placeholder:font-light
-           focus:outline-none focus:border-bronze
+    @apply w-full px-0 py-3 bg-transparent border-0 border-b border-white/20
+           text-parchment-100 text-[15px] font-sans
+           placeholder:text-parchment-300/40 placeholder:font-light
+           focus:outline-none focus:border-bronze/70
            transition-colors duration-300;
   }
 
   .auth-btn {
-    @apply w-full py-3.5 bg-ink-900 text-parchment-50 text-[14px] font-sans font-medium
+    @apply w-full py-3.5 text-[14px] font-sans font-medium
            tracking-[0.08em] uppercase
-           border border-ink-900
-           hover:bg-transparent hover:text-ink-900
+           border border-bronze/50 text-parchment-50 bg-bronze/20
+           hover:bg-bronze/40 hover:border-bronze/70
            transition-all duration-400 ease-in-out
-           disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-ink-900 disabled:hover:text-parchment-50;
+           disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
   .auth-link {
-    @apply text-ink-500 text-[13px] font-sans
+    @apply text-parchment-300/60 text-[13px] font-sans
            hover:text-bronze transition-colors duration-300
            cursor-pointer;
   }

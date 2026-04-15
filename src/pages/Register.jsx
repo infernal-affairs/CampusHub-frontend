@@ -134,7 +134,7 @@ export default function Register() {
       onClick={handleSendCode}
       disabled={countdown > 0 || codeSending}
       className="text-[12px] font-sans font-medium tracking-wide
-                 text-bronze hover:text-bronze-dark disabled:text-ink-400
+                 text-bronze hover:text-bronze-dark disabled:text-parchment-300/30
                  transition-colors duration-300 whitespace-nowrap px-1 py-2"
     >
       {codeSending ? '发送中...' : countdown > 0 ? formatCountdown(countdown) : '获取验证码'}
@@ -153,20 +153,20 @@ export default function Register() {
                 animate={{ opacity: 1, x: 0 }}
                 type="button"
                 onClick={() => setStep(1)}
-                className="p-1 text-ink-500 hover:text-ink-900 transition-colors"
+                className="p-1 text-parchment-300/50 hover:text-parchment-100 transition-colors"
               >
                 <ArrowLeft size={18} />
               </motion.button>
             )}
-            <h2 className="font-display text-[2rem] font-medium text-ink-900 leading-tight">
+            <h2 className="font-display text-[2rem] font-medium text-parchment-100 leading-tight">
               {step === 1 ? '创建账号' : '完善信息'}
             </h2>
           </div>
           {/* Step indicator */}
           <div className="flex items-center gap-2">
-            <div className={`h-0.5 w-12 transition-colors duration-500 ${step >= 1 ? 'bg-bronze' : 'bg-ink-300'}`} />
-            <div className={`h-0.5 w-12 transition-colors duration-500 ${step >= 2 ? 'bg-bronze' : 'bg-ink-300'}`} />
-            <span className="ml-2 text-[11px] text-ink-400 font-sans tracking-wider">
+            <div className={`h-0.5 w-12 transition-colors duration-500 ${step >= 1 ? 'bg-bronze' : 'bg-white/15'}`} />
+            <div className={`h-0.5 w-12 transition-colors duration-500 ${step >= 2 ? 'bg-bronze' : 'bg-white/15'}`} />
+            <span className="ml-2 text-[11px] text-parchment-300/40 font-sans tracking-wider">
               {step} / 2
             </span>
           </div>
@@ -255,7 +255,7 @@ export default function Register() {
                 delay={2}
               />
               <div>
-                <label className="block text-[12px] font-sans font-medium text-ink-500 mb-1">
+                <label className="block text-[12px] font-sans font-medium text-parchment-300/60 mb-1">
                   性别
                 </label>
                 <motion.div
@@ -271,13 +271,13 @@ export default function Register() {
                     <label key={opt.value} className="flex items-center gap-2 cursor-pointer group">
                       <span
                         className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors duration-300
-                          ${form.gender === opt.value ? 'border-bronze' : 'border-ink-300 group-hover:border-ink-400'}`}
+                          ${form.gender === opt.value ? 'border-bronze' : 'border-white/20 group-hover:border-white/40'}`}
                       >
                         {form.gender === opt.value && (
                           <span className="w-2 h-2 rounded-full bg-bronze" />
                         )}
                       </span>
-                      <span className="text-[14px] font-sans text-ink-700">{opt.label}</span>
+                      <span className="text-[14px] font-sans text-parchment-200">{opt.label}</span>
                       <input
                         type="radio"
                         name="gender"
@@ -306,7 +306,7 @@ export default function Register() {
                   delay={5}
                 />
                 <div>
-                  <label className="block text-[12px] font-sans font-medium text-ink-500 mb-1">入学年份</label>
+                  <label className="block text-[12px] font-sans font-medium text-parchment-300/60 mb-1">入学年份</label>
                   <motion.select
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -332,7 +332,7 @@ export default function Register() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="mt-4 text-[13px] text-red-500 font-sans"
+              className="mt-4 text-[13px] text-red-400 font-sans"
             >
               {globalError}
             </motion.div>
@@ -363,7 +363,7 @@ export default function Register() {
           transition={{ delay: 0.5 }}
           className="mt-8 text-center"
         >
-          <span className="text-[13px] text-ink-500 font-sans">已有账号？</span>
+          <span className="text-[13px] text-parchment-300/50 font-sans">已有账号？</span>
           <Link
             to="/login"
             className="ml-1.5 text-[13px] font-sans font-medium text-bronze hover:text-bronze-dark transition-colors duration-300"

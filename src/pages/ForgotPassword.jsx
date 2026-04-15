@@ -101,7 +101,7 @@ export default function ForgotPassword() {
       onClick={handleSendCode}
       disabled={countdown > 0 || codeSending}
       className="text-[12px] font-sans font-medium tracking-wide
-                 text-bronze hover:text-bronze-dark disabled:text-ink-400
+                 text-bronze hover:text-bronze-dark disabled:text-parchment-300/30
                  transition-colors duration-300 whitespace-nowrap px-1 py-2"
     >
       {codeSending ? '发送中...' : countdown > 0 ? formatCountdown(countdown) : '获取验证码'}
@@ -120,10 +120,10 @@ export default function ForgotPassword() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border border-bronze/30 mb-6">
             <CheckCircle size={28} className="text-bronze" />
           </div>
-          <h2 className="font-display text-[1.8rem] font-medium text-ink-900 mb-2">
+          <h2 className="font-display text-[1.8rem] font-medium text-parchment-100 mb-2">
             密码已重置
           </h2>
-          <p className="font-sans text-[14px] text-ink-500 mb-8">
+          <p className="font-sans text-[14px] text-parchment-300/50 mb-8">
             请使用新密码登录您的账号
           </p>
           <Link
@@ -144,15 +144,15 @@ export default function ForgotPassword() {
         <div className="mb-8">
           <Link
             to="/login"
-            className="inline-flex items-center gap-1.5 text-[13px] text-ink-500 hover:text-ink-900 font-sans transition-colors mb-6"
+            className="inline-flex items-center gap-1.5 text-[13px] text-parchment-300/50 hover:text-parchment-100 font-sans transition-colors mb-6"
           >
             <ArrowLeft size={14} />
             返回登录
           </Link>
-          <h2 className="font-display text-[2rem] font-medium text-ink-900 leading-tight">
+          <h2 className="font-display text-[2rem] font-medium text-parchment-100 leading-tight">
             重置密码
           </h2>
-          <p className="mt-2 font-sans text-[14px] text-ink-500">
+          <p className="mt-2 font-sans text-[14px] text-parchment-300/50">
             输入注册邮箱，获取验证码以重置密码
           </p>
         </div>
@@ -203,7 +203,7 @@ export default function ForgotPassword() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-[13px] text-red-500 font-sans"
+              className="text-[13px] text-red-400 font-sans"
             >
               {globalError}
             </motion.div>
