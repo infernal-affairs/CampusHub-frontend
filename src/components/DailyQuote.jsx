@@ -46,7 +46,7 @@ export default function DailyQuote() {
 
       <div className="relative z-10">
         <div className="flex items-center gap-2 mb-3">
-          <Quote size={12} className="text-bronze/60" />
+          <Quote size={12} className="text-accent/60" />
           <span className="text-[10px] font-sans text-parchment-500 tracking-[0.15em] uppercase">每日一言</span>
         </div>
 
@@ -54,7 +54,7 @@ export default function DailyQuote() {
           {quote.text}
         </p>
 
-        <p className="text-[11px] font-sans text-bronze/50 tracking-wide text-right">
+        <p className="text-[11px] font-sans text-accent/50 tracking-wide text-right">
           —— {quote.author}
         </p>
       </div>

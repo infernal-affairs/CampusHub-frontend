@@ -60,7 +60,7 @@ function FeedbackModal({ activityId, onClose, onSubmitted }) {
           <X size={18} />
         </button>
         <h3 className="font-display text-xl text-ink-900 mb-1">活动评价</h3>
-        <div className="w-8 h-px bg-bronze/40 mb-6" />
+        <div className="w-8 h-px bg-accent/40 mb-6" />
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
@@ -71,7 +71,7 @@ function FeedbackModal({ activityId, onClose, onSubmitted }) {
                   className="p-1 transition-transform hover:scale-110"
                 >
                   <Star size={24} strokeWidth={1.5}
-                    className={s <= rating ? 'fill-bronze text-bronze' : 'text-parchment-400'}
+                    className={s <= rating ? 'fill-accent text-accent' : 'text-parchment-400'}
                   />
                 </button>
               ))}
@@ -82,11 +82,11 @@ function FeedbackModal({ activityId, onClose, onSubmitted }) {
             <textarea
               value={comment} onChange={(e) => setComment(e.target.value)}
               rows={3} placeholder="分享你的体验..."
-              className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+              className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
             />
           </div>
           {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
-          <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
+          <button type="submit" disabled={loading} className="form-btn flex items-center justify-center gap-2">
             {loading && <Loader2 size={14} className="animate-spin" />}
             {loading ? '提交中...' : '提交评价'}
           </button>
@@ -421,7 +421,7 @@ export default function ActivityDetail() {
     return (
       <DashboardLayout>
         <div className="flex justify-center py-20">
-          <Loader2 size={24} className="animate-spin text-bronze" />
+          <Loader2 size={24} className="animate-spin text-accent" />
         </div>
       </DashboardLayout>
     )
@@ -443,7 +443,7 @@ export default function ActivityDetail() {
     <DashboardLayout>
       <div className="max-w-5xl mx-auto">
         {/* Back */}
-        <Link to="/dashboard/activities" className="inline-flex items-center gap-1.5 text-[13px] font-sans text-ink-500 hover:text-bronze transition-colors mb-6">
+        <Link to="/dashboard/activities" className="inline-flex items-center gap-1.5 text-[13px] font-sans text-ink-500 hover:text-accent transition-colors mb-6">
           <ArrowLeft size={15} />
           返回活动列表
         </Link>
@@ -483,7 +483,7 @@ export default function ActivityDetail() {
             <h1 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight mb-2">
               {a.title}
             </h1>
-            <div className="w-10 h-px bg-bronze/40 mb-6" />
+            <div className="w-10 h-px bg-accent/40 mb-6" />
 
             {/* Meta grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -548,20 +548,18 @@ export default function ActivityDetail() {
             )}
 
             <button onClick={() => setShowFeedback(true)}
-              className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-bronze hover:text-bronze transition-all duration-300"
+              className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-accent hover:text-accent transition-all duration-300"
             >
               <Star size={13} />
               评价活动
             </button>
 
-            {(checkinCode || (user?.roles?.includes('ORGANIZER') && a.creatorId === user?.id)) && (
-              <button onClick={() => exportPoster(a)} disabled={exporting}
-                className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-bronze/40 text-bronze hover:bg-bronze/5 transition-all duration-300 disabled:opacity-40"
-              >
-                {exporting ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
-                导出活动海报
-              </button>
-            )}
+            <button onClick={() => exportPoster(a)} disabled={exporting}
+              className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-accent/40 text-accent hover:bg-accent/5 transition-all duration-300 disabled:opacity-40"
+            >
+              {exporting ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+              导出活动海报
+            </button>
           </div>
         </div>
 
@@ -572,11 +570,11 @@ export default function ActivityDetail() {
           >
             <h3 className="text-[11px] font-sans text-ink-400 mb-3">签到验证码</h3>
             <div className="flex items-center gap-3">
-              <span className="font-display text-2xl text-bronze tracking-[0.15em] font-medium">
+              <span className="font-display text-2xl text-accent tracking-[0.15em] font-medium">
                 {checkinCode}
               </span>
               <button onClick={handleCopy}
-                className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300"
+                className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-accent hover:border-accent transition-all duration-300"
               >
                 {copied ? <Check size={12} /> : <Copy size={12} />}
                 {copied ? '已复制' : '复制'}
@@ -593,7 +591,7 @@ export default function ActivityDetail() {
             {feedbackStats && (
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1">
-                  <Star size={14} className="fill-bronze text-bronze" />
+                  <Star size={14} className="fill-accent text-accent" />
                   <span className="text-[14px] font-sans text-ink-800 font-medium">{feedbackStats.avgRating || '-'}</span>
                 </div>
                 <span className="text-[12px] font-sans text-ink-400">({feedbackStats.totalCount} 条评价)</span>
@@ -611,7 +609,7 @@ export default function ActivityDetail() {
                     <div className="flex">
                       {[1, 2, 3, 4, 5].map(s => (
                         <Star key={s} size={12}
-                          className={s <= fb.rating ? 'fill-bronze text-bronze' : 'text-parchment-400'}
+                          className={s <= fb.rating ? 'fill-accent text-accent' : 'text-parchment-400'}
                         />
                       ))}
                     </div>
@@ -643,7 +641,7 @@ export default function ActivityDetail() {
             onChange={(e) => setQaInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleAskQuestion()}
             placeholder="提问关于这个活动的问题..."
-            className="flex-1 px-3 py-2 text-[13px] font-sans bg-parchment-100/50 border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+            className="flex-1 px-3 py-2 text-[13px] font-sans bg-parchment-100/50 border border-parchment-300 focus:border-accent focus:outline-none transition-colors"
           />
           <button
             onClick={handleAskQuestion}
@@ -689,7 +687,7 @@ export default function ActivityDetail() {
                             if (!replies[q.id]) fetchReplies(q.id)
                           }
                         }}
-                        className="flex items-center gap-1 text-[11px] font-sans text-ink-400 hover:text-bronze transition-colors"
+                        className="flex items-center gap-1 text-[11px] font-sans text-ink-400 hover:text-accent transition-colors"
                       >
                         {q.replyCount || 0} 回复
                         {expandedQ === q.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -736,7 +734,7 @@ export default function ActivityDetail() {
                             onChange={(e) => setReplyInputs(prev => ({ ...prev, [q.id]: e.target.value }))}
                             onKeyDown={(e) => e.key === 'Enter' && handleReply(q.id)}
                             placeholder="回复..."
-                            className="flex-1 px-2.5 py-1.5 text-[12px] font-sans bg-white border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                            className="flex-1 px-2.5 py-1.5 text-[12px] font-sans bg-white border border-parchment-300 focus:border-accent focus:outline-none transition-colors"
                           />
                           <button onClick={() => handleReply(q.id)} disabled={!(replyInputs[q.id] || '').trim()}
                             className="px-3 py-1.5 text-[11px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40">
@@ -770,7 +768,7 @@ export default function ActivityDetail() {
                 <X size={18} />
               </button>
               <h3 className="font-display text-xl text-ink-900 mb-1 flex items-center gap-2">
-                <HelpCircle size={18} className="text-bronze" /> 报名问题
+                <HelpCircle size={18} className="text-accent" /> 报名问题
               </h3>
               <p className="text-[12px] font-sans text-ink-400 mb-5">请回答以下问题以完成报名</p>
               <div className="space-y-4">
@@ -784,7 +782,7 @@ export default function ActivityDetail() {
                       value={regAnswers[q.id] || ''}
                       onChange={(e) => setRegAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
                       rows={2}
-                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
                       placeholder="请输入您的回答..."
                     />
                   </div>

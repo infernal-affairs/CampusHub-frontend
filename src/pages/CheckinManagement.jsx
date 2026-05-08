@@ -105,13 +105,13 @@ export default function CheckinManagement() {
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">签到管理</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
           <p className="mt-3 text-[13px] font-sans text-ink-500">管理活动签到，支持验证码签到和学号补签</p>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : activities.length === 0 ? (
           <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -129,7 +129,7 @@ export default function CheckinManagement() {
                   <button key={act.id} onClick={() => selectActivity(act)}
                     className={`w-full text-left px-3 py-2.5 transition-all duration-200 border ${
                       selectedActivity?.id === act.id
-                        ? 'border-bronze/40 bg-bronze/5'
+                        ? 'border-accent/40 bg-accent/5'
                         : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
                     }`}
                   >
@@ -167,7 +167,7 @@ export default function CheckinManagement() {
                         已签到 {checkedCount}/{registeredCount}
                       </span>
                       <button onClick={handleExport}
-                        className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300"
+                        className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-accent hover:border-accent transition-all duration-300"
                       >
                         <Download size={12} /> 导出CSV
                       </button>
@@ -191,7 +191,7 @@ export default function CheckinManagement() {
                       <h4 className="text-[11px] font-sans text-ink-400 mb-3">验证码签到</h4>
                       <form onSubmit={handleCodeCheckin} className="flex gap-2">
                         <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="输入签到码"
-                          className="flex-1 auth-input !py-2" />
+                          className="flex-1 form-input !py-2" />
                         <button type="submit" disabled={actionLoading}
                           className="px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40"
                         >{actionLoading ? <Loader2 size={14} className="animate-spin" /> : '确认'}</button>
@@ -202,7 +202,7 @@ export default function CheckinManagement() {
                       <h4 className="text-[11px] font-sans text-ink-400 mb-3">学号补签</h4>
                       <form onSubmit={handleStudentCheckin} className="flex gap-2">
                         <input value={studentNo} onChange={(e) => setStudentNo(e.target.value)} placeholder="输入学号"
-                          className="flex-1 auth-input !py-2" />
+                          className="flex-1 form-input !py-2" />
                         <button type="submit" disabled={actionLoading}
                           className="px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors disabled:opacity-40"
                         >{actionLoading ? <Loader2 size={14} className="animate-spin" /> : '确认'}</button>
@@ -216,7 +216,7 @@ export default function CheckinManagement() {
                       <h4 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase">报名列表</h4>
                     </div>
                     {regLoading ? (
-                      <div className="flex justify-center py-10"><Loader2 size={18} className="animate-spin text-bronze" /></div>
+                      <div className="flex justify-center py-10"><Loader2 size={18} className="animate-spin text-accent" /></div>
                     ) : regs.length === 0 ? (
                       <p className="text-[13px] font-sans text-ink-400 py-8 text-center">暂无报名</p>
                     ) : (

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Clock, Copy, Check, Ticket, CalendarDays, CheckCircle2, Timer, XCircle, ArrowRight, MessageSquare, Send, X } from 'lucide-react'
+import { Loader2, Clock, Copy, Check, Ticket, CalendarDays, CheckCircle2, Timer, XCircle, ArrowRight, MessageSquare, Send, X, Trash2, Star } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 import { messageApi } from '../api/message'
@@ -38,6 +38,18 @@ export default function MyActivities() {
     setTimeout(() => setCopiedId(null), 2000)
   }
 
+  const handleDismiss = async (regId) => {
+    if (!confirm('确定要移除这条报名记录吗？')) return
+    try {
+      const { data: res } = await activityApi.dismissRegistration(regId)
+      if (res.code === 200) {
+        setRegistrations(prev => prev.filter(r => r.id !== regId))
+      } else {
+        alert(res.message || '移除失败')
+      }
+    } catch (e) { console.error(e) }
+  }
+
   const stats = useMemo(() => {
     const total = registrations.length
     const registered = registrations.filter(r => r.status === 'REGISTERED').length
@@ -55,7 +67,7 @@ export default function MyActivities() {
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">我的活动</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
           <p className="mt-3 text-[13px] font-sans text-ink-500">已报名的活动与签到验证码</p>
         </div>
 
@@ -65,13 +77,13 @@ export default function MyActivities() {
           <div className="flex-1 min-w-0">
             {loading ? (
               <div className="flex justify-center py-20">
-                <Loader2 size={24} className="animate-spin text-bronze" />
+                <Loader2 size={24} className="animate-spin text-accent" />
               </div>
             ) : registrations.length === 0 ? (
               <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
                 <Ticket size={32} className="mx-auto text-ink-300 mb-3" />
                 <p className="text-[14px] font-sans text-ink-400">暂无已报名活动</p>
-                <Link to="/dashboard/activities" className="mt-3 inline-block text-[13px] font-sans text-bronze hover:text-bronze-dark transition-colors">
+                <Link to="/dashboard/activities" className="mt-3 inline-block text-[13px] font-sans text-accent hover:text-accent-dark transition-colors">
                   去活动广场看看 →
                 </Link>
               </div>
@@ -83,13 +95,13 @@ export default function MyActivities() {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: idx * 0.04 }}
-                    className="bg-parchment-50 border border-parchment-300/50 hover:border-bronze/20 transition-all duration-300"
+                    className="bg-parchment-50 border border-parchment-300/50 hover:border-accent/20 transition-all duration-300"
                   >
                     <div className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                       {/* Activity info */}
                       <div className="flex-1 min-w-0">
                         <Link to={`/dashboard/activities/${reg.activityId}`}
-                          className="font-display text-lg text-ink-900 hover:text-bronze transition-colors duration-300 line-clamp-1"
+                          className="font-display text-lg text-ink-900 hover:text-accent transition-colors duration-300 line-clamp-1"
                         >
                           {reg.activityTitle || `活动 #${reg.activityId}`}
                         </Link>
@@ -111,6 +123,9 @@ export default function MyActivities() {
                           {reg.checkedIn && (
                             <span className="px-2 py-0.5 text-[11px] font-sans text-blue-600 bg-blue-50">已签到</span>
                           )}
+                          {reg.activityEndTime && new Date(reg.activityEndTime) < new Date() && (
+                            <span className="px-2 py-0.5 text-[11px] font-sans text-ink-500 bg-parchment-200">已结束</span>
+                          )}
                         </div>
                       </div>
 
@@ -118,7 +133,7 @@ export default function MyActivities() {
                       {reg.status === 'REGISTERED' && reg.creatorId && (
                         <button
                           onClick={() => setTempChat({ activityId: reg.activityId, organizerId: reg.creatorId, activityTitle: reg.activityTitle })}
-                          className="px-3 py-1.5 text-[12px] font-sans text-bronze bg-bronze/10 hover:bg-bronze/20 transition-colors flex items-center gap-1 flex-shrink-0"
+                          className="px-3 py-1.5 text-[12px] font-sans text-accent bg-accent/10 hover:bg-accent/20 transition-colors flex items-center gap-1 flex-shrink-0"
                         >
                           <MessageSquare size={13} />联系组织者
                         </button>
@@ -129,13 +144,33 @@ export default function MyActivities() {
                         <div className="flex items-center gap-3 flex-shrink-0">
                           <div className="text-right">
                             <p className="text-[11px] font-sans text-ink-400">签到码</p>
-                            <p className="font-display text-lg text-bronze tracking-[0.1em] font-medium">{reg.checkinCode}</p>
+                            <p className="font-display text-lg text-accent tracking-[0.1em] font-medium">{reg.checkinCode}</p>
                           </div>
                           <button
                             onClick={() => handleCopy(reg.checkinCode, reg.id)}
-                            className="p-2 border border-parchment-300 text-ink-400 hover:text-bronze hover:border-bronze transition-all duration-300"
+                            className="p-2 border border-parchment-300 text-ink-400 hover:text-accent hover:border-accent transition-all duration-300"
                           >
                             {copiedId === reg.id ? <Check size={14} /> : <Copy size={14} />}
+                          </button>
+                        </div>
+                      )}
+                      {/* Feedback & Dismiss for finished/gone activities */}
+                      {((!reg.activityTitle) || (reg.activityEndTime && new Date(reg.activityEndTime) < new Date()) || reg.status === 'REJECTED') && (
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          {reg.activityEndTime && new Date(reg.activityEndTime) < new Date() && reg.status === 'REGISTERED' && (
+                            <Link
+                              to={`/dashboard/activities/${reg.activityId}?tab=feedback`}
+                              className="px-3 py-1.5 text-[12px] font-sans text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors flex items-center gap-1"
+                            >
+                              <Star size={13} />评价活动
+                            </Link>
+                          )}
+                          <button
+                            onClick={() => handleDismiss(reg.id)}
+                            className="p-1.5 text-ink-400 hover:text-red-500 transition-colors"
+                            title="移除记录"
+                          >
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       )}
@@ -196,7 +231,7 @@ export default function MyActivities() {
                   </div>
                   <div className="w-full h-1.5 bg-parchment-200 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-bronze rounded-full transition-all duration-500"
+                      className="h-full bg-accent rounded-full transition-all duration-500"
                       style={{ width: `${stats.registered > 0 ? (stats.checkedIn / stats.registered) * 100 : 0}%` }}
                     />
                   </div>
@@ -223,7 +258,7 @@ export default function MyActivities() {
                     onClick={() => setFilter(f.key)}
                     className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-sans transition-all duration-200 ${
                       filter === f.key
-                        ? 'bg-bronze/8 text-bronze'
+                        ? 'bg-accent/8 text-accent'
                         : 'text-ink-500 hover:text-ink-800 hover:bg-parchment-100'
                     }`}
                   >
@@ -354,7 +389,7 @@ function TempChatModal({ tempChat, onClose, messages, setMessages, input, setInp
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                   placeholder="输入消息（仅支持文字）..."
-                  className="flex-1 px-3 py-2 text-[13px] font-sans bg-parchment-50 border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                  className="flex-1 px-3 py-2 text-[13px] font-sans bg-parchment-50 border border-parchment-300 focus:border-accent focus:outline-none transition-colors"
                 />
                 <button
                   onClick={handleSend}

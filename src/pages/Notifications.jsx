@@ -109,12 +109,12 @@ export default function Notifications() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">消息通知</h2>
-            <div className="mt-2 w-10 h-px bg-bronze/40" />
+            <div className="mt-2 w-10 h-px bg-accent/40" />
           </div>
           <div className="flex items-center gap-2">
             {unreadCount > 0 && (
               <button onClick={handleMarkAllRead} disabled={actionLoading === 'all'}
-                className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-bronze hover:text-bronze transition-all duration-300 disabled:opacity-40"
+                className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans border border-parchment-300 text-ink-500 hover:border-accent hover:text-accent transition-all duration-300 disabled:opacity-40"
               >
                 {actionLoading === 'all' ? <Loader2 size={13} className="animate-spin" /> : <CheckCheck size={13} />}
                 全部已读
@@ -137,7 +137,7 @@ export default function Notifications() {
           <div className="flex-1 min-w-0">
             {loading ? (
               <div className="flex justify-center py-20">
-                <Loader2 size={24} className="animate-spin text-bronze" />
+                <Loader2 size={24} className="animate-spin text-accent" />
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -151,7 +151,7 @@ export default function Notifications() {
                     initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: idx * 0.03 }}
                     className={`bg-parchment-50 border transition-all duration-300 cursor-pointer hover:shadow-sm ${
-                      n.isRead ? 'border-parchment-300/50' : 'border-bronze/20 bg-bronze/[0.02]'
+                      n.isRead ? 'border-parchment-300/50' : 'border-accent/20 bg-accent/[0.02]'
                     }`}
                     onClick={() => handleView(n)}
                   >
@@ -161,7 +161,7 @@ export default function Notifications() {
                         {n.isRead ? (
                           <MailOpen size={16} className="text-ink-400" />
                         ) : (
-                          <Mail size={16} className="text-bronze" />
+                          <Mail size={16} className="text-accent" />
                         )}
                       </div>
 
@@ -182,13 +182,13 @@ export default function Notifications() {
                       {!n.isRead && (
                         <button onClick={(e) => { e.stopPropagation(); handleMarkRead(n.id) }}
                           disabled={actionLoading === `read-${n.id}`}
-                          className="flex-shrink-0 p-1.5 text-ink-400 hover:text-bronze transition-colors"
+                          className="flex-shrink-0 p-1.5 text-ink-400 hover:text-accent transition-colors"
                           title="标为已读"
                         >
                           {actionLoading === `read-${n.id}` ? (
                             <Loader2 size={14} className="animate-spin" />
                           ) : (
-                            <Circle size={8} className="fill-bronze text-bronze" />
+                            <Circle size={8} className="fill-accent text-accent" />
                           )}
                         </button>
                       )}
@@ -222,7 +222,7 @@ export default function Notifications() {
                     onClick={() => setReadFilter(f.key)}
                     className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-sans transition-all duration-200 ${
                       readFilter === f.key
-                        ? 'bg-bronze/8 text-bronze'
+                        ? 'bg-accent/8 text-accent'
                         : 'text-ink-500 hover:text-ink-800 hover:bg-parchment-100'
                     }`}
                   >
@@ -245,15 +245,15 @@ export default function Notifications() {
               <h3 className="text-[11px] font-sans text-ink-400 tracking-widest uppercase mb-3">提示</h3>
               <ul className="space-y-2 text-[12px] font-sans text-ink-500 leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <span className="text-bronze mt-0.5">·</span>
+                  <span className="text-accent mt-0.5">·</span>
                   点击通知可查看详情并自动标为已读
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-bronze mt-0.5">·</span>
+                  <span className="text-accent mt-0.5">·</span>
                   活动审核结果、报名通知等会自动推送
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-bronze mt-0.5">·</span>
+                  <span className="text-accent mt-0.5">·</span>
                   已读消息可批量清理以保持整洁
                 </li>
               </ul>
@@ -280,11 +280,11 @@ export default function Notifications() {
               </button>
 
               <div className="flex items-center gap-2 mb-1">
-                <MailOpen size={16} className="text-bronze" />
+                <MailOpen size={16} className="text-accent" />
                 <span className="text-[11px] font-sans text-ink-400">消息详情</span>
               </div>
               <h3 className="font-display text-xl text-ink-900 mb-1">{viewNotif.title || '系统通知'}</h3>
-              <div className="w-8 h-px bg-bronze/40 mb-5" />
+              <div className="w-8 h-px bg-accent/40 mb-5" />
 
               <p className="text-[14px] font-sans text-ink-700 leading-relaxed whitespace-pre-wrap">
                 {viewNotif.content || viewNotif.message || ''}

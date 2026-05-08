@@ -15,6 +15,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  :root {
+    --accent: 160 132 92;
+    --accent-light: 196 169 125;
+    --accent-dark: 125 102 68;
+  }
+
   body {
     font-family: 'DM Sans', 'Noto Serif SC', system-ui, sans-serif;
     background-color: #F7F5F2;
@@ -45,11 +51,28 @@
            transition-colors duration-300;
   }
 
+  .form-input {
+    @apply w-full px-0 py-3 bg-transparent border-0 border-b border-ink-300
+           text-ink-900 text-[15px] font-sans
+           placeholder:text-ink-400 placeholder:font-light
+           focus:outline-none focus:border-accent
+           transition-colors duration-300;
+  }
+
   .auth-btn {
     @apply w-full py-3.5 text-[14px] font-sans font-medium
            tracking-[0.08em] uppercase
            border border-bronze/50 text-parchment-50 bg-bronze/20
            hover:bg-bronze/40 hover:border-bronze/70
+           transition-all duration-400 ease-in-out
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .form-btn {
+    @apply w-full py-3.5 text-[14px] font-sans font-medium
+           tracking-[0.08em] uppercase
+           border border-accent text-white bg-accent
+           hover:bg-accent/80 hover:border-accent/70
            transition-all duration-400 ease-in-out
            disabled:opacity-40 disabled:cursor-not-allowed;
   }

@@ -61,13 +61,13 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
         </button>
 
         <h3 className="font-display text-xl text-ink-900 mb-1">{isEdit ? '编辑公告' : '发布公告'}</h3>
-        <div className="w-8 h-px bg-bronze/40 mb-6" />
+        <div className="w-8 h-px bg-accent/40 mb-6" />
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">标题</label>
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required
-              className="auth-input !py-2" placeholder="公告标题" />
+              className="form-input !py-2" placeholder="公告标题" />
           </div>
 
           <div>
@@ -76,7 +76,7 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
               {[{ v: 'GENERAL', l: '通知' }, { v: 'IMPORTANT', l: '重要' }, { v: 'URGENT', l: '紧急' }].map(opt => (
                 <button key={opt.v} type="button" onClick={() => setForm({ ...form, type: opt.v })}
                   className={`px-4 py-1.5 text-[12px] font-sans border transition-all duration-300 ${
-                    form.type === opt.v ? 'border-bronze bg-bronze/8 text-bronze' : 'border-parchment-300 text-ink-500 hover:border-ink-400'
+                    form.type === opt.v ? 'border-accent bg-accent/8 text-accent' : 'border-parchment-300 text-ink-500 hover:border-ink-400'
                   }`}
                 >{opt.l}</button>
               ))}
@@ -86,20 +86,20 @@ function AnnouncementFormModal({ announcement, onClose, onSaved }) {
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">内容</label>
             <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={5} required
-              className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+              className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
               placeholder="公告内容..." />
           </div>
 
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={form.pinned} onChange={(e) => setForm({ ...form, pinned: e.target.checked })}
-              className="w-4 h-4 accent-bronze" />
+              className="w-4 h-4 accent-accent" />
             <span className="text-[13px] font-sans text-ink-600">置顶公告</span>
           </label>
 
           {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
 
           <div className="pt-2">
-            <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
+            <button type="submit" disabled={loading} className="form-btn flex items-center justify-center gap-2">
               {loading && <Loader2 size={14} className="animate-spin" />}
               {loading ? '保存中...' : isEdit ? '保存修改' : '发布公告'}
             </button>
@@ -263,7 +263,7 @@ export default function Announcements() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">系统公告</h2>
-            <div className="mt-2 w-10 h-px bg-bronze/40" />
+            <div className="mt-2 w-10 h-px bg-accent/40" />
           </div>
           {isAdmin && (
             <div className="flex items-center gap-2">
@@ -310,7 +310,7 @@ export default function Announcements() {
           <div className="flex-1 min-w-0">
             {loading ? (
               <div className="flex justify-center py-20">
-                <Loader2 size={24} className="animate-spin text-bronze" />
+                <Loader2 size={24} className="animate-spin text-accent" />
               </div>
             ) : announcements.length === 0 ? (
               <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -323,7 +323,7 @@ export default function Announcements() {
                   <div className="flex items-center gap-2 pb-1">
                     <button onClick={toggleSelectAll} className="flex items-center gap-1.5 text-[12px] font-sans text-ink-400 hover:text-ink-700 transition-colors">
                       {selected.size === announcements.length
-                        ? <CheckSquare size={14} className="text-bronze" />
+                        ? <CheckSquare size={14} className="text-accent" />
                         : <Square size={14} />}
                       {selected.size === announcements.length ? '取消全选' : `全选（${announcements.length}）`}
                     </button>
@@ -335,7 +335,7 @@ export default function Announcements() {
                     transition={{ duration: 0.3, delay: idx * 0.04 }}
                     className={`relative border transition-all duration-200 ${
                       selected.has(ann.id)
-                        ? 'border-bronze/50 bg-bronze/[0.02]'
+                        ? 'border-accent/50 bg-accent/[0.02]'
                         : isUnread(ann)
                           ? 'border-l-[3px] border-l-red-400 border-parchment-300/50 bg-parchment-50/90'
                           : 'border-parchment-300/50 bg-parchment-50'
@@ -347,11 +347,11 @@ export default function Announcements() {
                         {isAdmin && (
                           <button onClick={() => toggleSelect(ann.id)} className="flex-shrink-0">
                             {selected.has(ann.id)
-                              ? <CheckSquare size={14} className="text-bronze" />
+                              ? <CheckSquare size={14} className="text-accent" />
                               : <Square size={14} className="text-ink-300 hover:text-ink-500" />}
                           </button>
                         )}
-                        {ann.pinned === 1 && <Pin size={13} className="text-bronze flex-shrink-0" />}
+                        {ann.pinned === 1 && <Pin size={13} className="text-accent flex-shrink-0" />}
                         <span className={`px-2 py-0.5 text-[11px] font-sans ${TYPE_COLOR[ann.type] || 'text-ink-500 bg-parchment-200'}`}>
                           {TYPE_LABEL[ann.type] || ann.type}
                         </span>
@@ -462,10 +462,10 @@ export default function Announcements() {
                 )}
                 {annStats.pinned > 0 && (
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-[13px] font-sans text-bronze">
+                    <span className="flex items-center gap-2 text-[13px] font-sans text-accent">
                       <Pin size={13} /> 置顶
                     </span>
-                    <span className="text-[15px] font-display font-medium text-bronze">{annStats.pinned}</span>
+                    <span className="text-[15px] font-display font-medium text-accent">{annStats.pinned}</span>
                   </div>
                 )}
               </div>
@@ -489,7 +489,7 @@ export default function Announcements() {
                     onClick={() => setReadFilter(f.key)}
                     className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-sans transition-all duration-200 ${
                       readFilter === f.key
-                        ? 'bg-bronze/8 text-bronze'
+                        ? 'bg-accent/8 text-accent'
                         : 'text-ink-500 hover:text-ink-800 hover:bg-parchment-100'
                     }`}
                   >
@@ -524,7 +524,7 @@ export default function Announcements() {
                     onClick={() => setTypeFilter(f.key)}
                     className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-sans transition-all duration-200 ${
                       typeFilter === f.key
-                        ? 'bg-bronze/8 text-bronze'
+                        ? 'bg-accent/8 text-accent'
                         : 'text-ink-500 hover:text-ink-800 hover:bg-parchment-100'
                     }`}
                   >

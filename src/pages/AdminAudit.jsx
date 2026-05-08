@@ -59,7 +59,7 @@ function AuditDetailPanel({ activity, onClose, onAction }) {
           {/* Title */}
           <div>
             <h2 className="font-display text-xl text-ink-900 mb-1">{a.title}</h2>
-            <div className="w-8 h-px bg-bronze/40 mb-4" />
+            <div className="w-8 h-px bg-accent/40 mb-4" />
             <span className="text-[11px] font-sans text-ink-400">{a.categoryName || '未分类'}</span>
           </div>
 
@@ -113,7 +113,7 @@ function AuditDetailPanel({ activity, onClose, onAction }) {
                   <div>
                     <label className="block text-[11px] font-sans text-ink-400 mb-2">驳回原因</label>
                     <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={3} required
-                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
                       placeholder="请说明驳回原因..." />
                   </div>
                   <button type="submit" disabled={loading === 'reject'}
@@ -170,7 +170,7 @@ export default function AdminAudit() {
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">活动审核</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
           <p className="mt-3 text-[13px] font-sans text-ink-500">待审核的活动申请</p>
         </div>
 
@@ -188,7 +188,7 @@ export default function AdminAudit() {
         {/* List */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : activities.length === 0 ? (
           <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -224,7 +224,7 @@ export default function AdminAudit() {
                   </div>
                   <div className="flex items-center">
                     <button onClick={() => setSelected(act)}
-                      className="flex items-center gap-1 text-[12px] font-sans text-bronze hover:text-bronze-dark transition-colors"
+                      className="flex items-center gap-1 text-[12px] font-sans text-accent hover:text-accent-dark transition-colors"
                     >
                       <Eye size={13} />
                       审核

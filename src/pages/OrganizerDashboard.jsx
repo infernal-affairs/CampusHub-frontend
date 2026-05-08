@@ -26,11 +26,11 @@ function StatCard({ icon: Icon, label, value, delay = 0, accent = false }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.08 }}
-      className={`bg-parchment-50 border p-5 ${accent ? 'border-bronze/30' : 'border-parchment-300/50'}`}
+      className={`bg-parchment-50 border p-5 ${accent ? 'border-accent/30' : 'border-parchment-300/50'}`}
     >
       <div className="flex items-center gap-3 mb-3">
-        <div className={`w-9 h-9 flex items-center justify-center ${accent ? 'bg-bronze/8' : 'bg-parchment-100'}`}>
-          <Icon size={18} strokeWidth={1.5} className={accent ? 'text-bronze' : 'text-ink-500'} />
+        <div className={`w-9 h-9 flex items-center justify-center ${accent ? 'bg-accent/8' : 'bg-parchment-100'}`}>
+          <Icon size={18} strokeWidth={1.5} className={accent ? 'text-accent' : 'text-ink-500'} />
         </div>
         <span className="text-[11px] font-sans text-ink-400">{label}</span>
       </div>
@@ -56,7 +56,7 @@ function BarItem({ label, value, max, delay = 0 }) {
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.6, delay: delay * 0.06 + 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="h-full bg-bronze/20"
+          className="h-full bg-accent/20"
         />
         <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-sans text-ink-600 font-medium">
           {value}
@@ -90,7 +90,7 @@ export default function OrganizerDashboard() {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center h-64">
-          <Loader2 size={24} className="animate-spin text-bronze" />
+          <Loader2 size={24} className="animate-spin text-accent" />
         </div>
       </DashboardLayout>
     )
@@ -116,7 +116,7 @@ export default function OrganizerDashboard() {
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">数据看板</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
           <p className="mt-3 text-[13px] font-sans text-ink-500">您创建的活动运营数据概览</p>
         </div>
 

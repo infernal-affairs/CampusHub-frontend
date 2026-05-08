@@ -47,9 +47,9 @@ function DateTimeInput({ label, value, onChange, required }) {
       <label className="block text-[11px] font-sans text-ink-400 mb-1">{label}</label>
       <div className="flex items-center gap-2">
         <input type="date" value={date} onChange={handleDate} required={required}
-          className="auth-input !py-2 flex-1" />
+          className="form-input !py-2 flex-1" />
         <input type="time" value={time} onChange={handleTime}
-          className="auth-input !py-2 w-[110px]" />
+          className="form-input !py-2 w-[110px]" />
       </div>
     </div>
   )
@@ -133,7 +133,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
         </button>
 
         <h3 className="font-display text-xl text-ink-900 mb-1">{isOnline ? '修改活动（限时间/地点/人数）' : isEdit ? '编辑活动' : '创建活动'}</h3>
-        <div className="w-8 h-px bg-bronze/40 mb-6" />
+        <div className="w-8 h-px bg-accent/40 mb-6" />
         {isOnline && (
           <div className="mb-4 px-3 py-2 text-[12px] font-sans text-blue-700 bg-blue-50/60 border border-blue-100">
             已上线活动仅可修改时间、地点和最大人数，保存后将暂停报名并提交管理员重新审核。
@@ -145,7 +145,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
             <div>
               <label className="block text-[11px] font-sans text-ink-400 mb-1">活动名称</label>
               <input value={form.title} onChange={update('title')} required
-                className="auth-input !py-2" placeholder="请输入活动名称" />
+                className="form-input !py-2" placeholder="请输入活动名称" />
             </div>
           )}
 
@@ -153,7 +153,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
             <div>
               <label className="block text-[11px] font-sans text-ink-400 mb-1">活动分类</label>
               <select value={form.categoryId} onChange={update('categoryId')} required
-                className="w-full py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans focus:outline-none focus:border-bronze transition-colors duration-300 appearance-none cursor-pointer"
+                className="w-full py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans focus:outline-none focus:border-accent transition-colors duration-300 appearance-none cursor-pointer"
               >
                 <option value="">请选择分类</option>
                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -164,13 +164,13 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">活动地点</label>
             <input value={form.location} onChange={update('location')}
-              className="auth-input !py-2" placeholder="活动举办地点" />
+              className="form-input !py-2" placeholder="活动举办地点" />
           </div>
 
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">最大人数</label>
             <input type="number" value={form.maxParticipants} onChange={update('maxParticipants')} min="0"
-              className="auth-input !py-2" placeholder="0 表示不限人数" />
+              className="form-input !py-2" placeholder="0 表示不限人数" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -196,7 +196,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
                     </button>
                   </div>
                 ) : (
-                  <label className="w-24 h-24 flex flex-col items-center justify-center border border-dashed border-parchment-400 text-ink-400 hover:text-bronze hover:border-bronze cursor-pointer transition-colors">
+                  <label className="w-24 h-24 flex flex-col items-center justify-center border border-dashed border-parchment-400 text-ink-400 hover:text-accent hover:border-accent cursor-pointer transition-colors">
                     {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
                     <span className="text-[10px] mt-1">{uploading ? '上传中...' : '上传海报'}</span>
                     <input type="file" accept="image/*" onChange={handlePosterUpload} className="hidden" disabled={uploading} />
@@ -211,7 +211,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
             <div>
               <label className="block text-[11px] font-sans text-ink-400 mb-1">活动详情</label>
               <textarea value={form.description} onChange={update('description')} rows={4}
-                className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+                className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
                 placeholder="详细描述活动内容..." />
             </div>
           )}
@@ -233,7 +233,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
                       qs[i] = e.target.value
                       setForm({ ...form, questions: qs })
                     }}
-                    className="auth-input !py-1.5 flex-1"
+                    className="form-input !py-1.5 flex-1"
                     placeholder={`问题 ${i + 1}`}
                   />
                   <button type="button" onClick={() => {
@@ -245,7 +245,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
                 </div>
               ))}
               <button type="button" onClick={() => setForm({ ...form, questions: [...form.questions, ''] })}
-                className="text-[12px] font-sans text-bronze hover:text-bronze/80 transition-colors flex items-center gap-1 mt-1">
+                className="text-[12px] font-sans text-accent hover:text-accent/80 transition-colors flex items-center gap-1 mt-1">
                 <Plus size={12} /> 添加问题
               </button>
             </div>
@@ -254,7 +254,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
           {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
 
           <div className="pt-2">
-            <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
+            <button type="submit" disabled={loading} className="form-btn flex items-center justify-center gap-2">
               {loading && <Loader2 size={14} className="animate-spin" />}
               {loading ? '保存中...' : isOnline ? '提交修改并重新审核' : isEdit ? '保存修改' : '创建活动'}
             </button>
@@ -335,7 +335,7 @@ export default function ActivityManagement() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">活动管理</h2>
-            <div className="mt-2 w-10 h-px bg-bronze/40" />
+            <div className="mt-2 w-10 h-px bg-accent/40" />
           </div>
           <button onClick={() => { setEditTarget(null); setShowForm(true) }}
             className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors duration-300"
@@ -359,7 +359,7 @@ export default function ActivityManagement() {
         {/* Activities list */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : activities.length === 0 ? (
           <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -397,7 +397,7 @@ export default function ActivityManagement() {
                             className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:border-ink-400 hover:text-ink-700 transition-all duration-300"
                           ><Pen size={12} />编辑</button>
                           <button onClick={() => handleSubmit(act.id)} disabled={actionLoading === `submit-${act.id}`}
-                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-bronze/40 text-bronze hover:bg-bronze/5 transition-all duration-300 disabled:opacity-40"
+                            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-accent/40 text-accent hover:bg-accent/5 transition-all duration-300 disabled:opacity-40"
                           >{actionLoading === `submit-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}提交审核</button>
                           <button onClick={() => handleDelete(act.id)} disabled={actionLoading === `delete-${act.id}`}
                             className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-red-200 text-red-500 hover:bg-red-50 transition-all duration-300 disabled:opacity-40"

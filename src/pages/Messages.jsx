@@ -186,7 +186,7 @@ export default function Messages() {
       return (
         <div>
           <img src={msg.content} alt="图片" className="max-w-[240px] max-h-[200px] rounded cursor-pointer" onClick={() => window.open(msg.content, '_blank')} />
-          <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-bronze/50' : 'text-ink-300'}`}>{formatTime(msg.createdAt)}</div>
+          <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-accent/50' : 'text-ink-300'}`}>{formatTime(msg.createdAt)}</div>
         </div>
       )
     }
@@ -194,14 +194,14 @@ export default function Messages() {
       return (
         <div>
           <video src={msg.content} controls className="max-w-[280px] max-h-[200px] rounded" />
-          <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-bronze/50' : 'text-ink-300'}`}>{formatTime(msg.createdAt)}</div>
+          <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-accent/50' : 'text-ink-300'}`}>{formatTime(msg.createdAt)}</div>
         </div>
       )
     }
     return (
       <div>
         <div className="whitespace-pre-wrap break-words">{msg.content}</div>
-        <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-bronze/50' : 'text-ink-300'}`}>{formatTime(msg.createdAt)}</div>
+        <div className={`text-[10px] mt-1 ${msg.isMine ? 'text-accent/50' : 'text-ink-300'}`}>{formatTime(msg.createdAt)}</div>
       </div>
     )
   }
@@ -228,7 +228,7 @@ export default function Messages() {
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   placeholder="搜索对话..."
-                  className="w-full pl-9 pr-3 py-2 text-[13px] font-sans bg-white border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                  className="w-full pl-9 pr-3 py-2 text-[13px] font-sans bg-white border border-parchment-300 focus:border-accent focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -250,16 +250,16 @@ export default function Messages() {
                     onClick={() => handleConversationClick(conv)}
                     className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-all duration-200 border-b border-parchment-200/30 ${
                       isActive
-                        ? 'bg-bronze/10 border-l-[3px] border-l-bronze pl-[13px]'
+                        ? 'bg-accent/10 border-l-[3px] border-l-accent pl-[13px]'
                         : 'hover:bg-parchment-100 border-l-[3px] border-l-transparent pl-[13px]'
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-full bg-bronze/10 flex items-center justify-center text-bronze text-sm font-medium flex-shrink-0 overflow-hidden">
+                    <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-sm font-medium flex-shrink-0 overflow-hidden">
                       {conv.otherAvatar ? <img src={conv.otherAvatar} className="w-full h-full object-cover rounded-full" /> : (displayName || '?')[0]}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-center">
-                        <span className={`text-[13px] font-sans truncate ${isActive ? 'font-semibold text-bronze' : 'font-medium text-ink-900'}`}>{displayName}</span>
+                        <span className={`text-[13px] font-sans truncate ${isActive ? 'font-semibold text-accent' : 'font-medium text-ink-900'}`}>{displayName}</span>
                         <span className="text-[11px] text-ink-300 flex-shrink-0 ml-2">{formatTime(conv.lastTime)}</span>
                       </div>
                       <p className="text-[12px] text-ink-400 truncate mt-0.5">{preview}</p>
@@ -308,7 +308,7 @@ export default function Messages() {
                     return (
                       <div key={msg.id} className={`flex ${msg.isMine ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[70%] px-3 py-2 rounded text-[13px] font-sans ${
-                          msg.isMine ? 'bg-bronze/15 text-ink-900' : 'bg-white border border-parchment-300/40 text-ink-800'
+                          msg.isMine ? 'bg-accent/15 text-ink-900' : 'bg-white border border-parchment-300/40 text-ink-800'
                         }`}>
                           {renderMessageContent(msg)}
                         </div>
@@ -321,7 +321,7 @@ export default function Messages() {
                 <div className="px-4 py-3 border-t border-parchment-300/50">
                   <div className="flex gap-2 items-center">
                     <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileUpload} />
-                    <button onClick={() => fileInputRef.current?.click()} className="p-2 text-ink-400 hover:text-bronze transition-colors" title="发送图片/视频">
+                    <button onClick={() => fileInputRef.current?.click()} className="p-2 text-ink-400 hover:text-accent transition-colors" title="发送图片/视频">
                       <ImageIcon size={18} />
                     </button>
                     <input
@@ -329,12 +329,12 @@ export default function Messages() {
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend(input)}
                       placeholder="输入消息..."
-                      className="flex-1 px-3 py-2 text-[13px] font-sans bg-white border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                      className="flex-1 px-3 py-2 text-[13px] font-sans bg-white border border-parchment-300 focus:border-accent focus:outline-none transition-colors"
                     />
                     <button
                       onClick={() => handleSend(input)}
                       disabled={sending || !input.trim()}
-                      className="px-4 py-2 bg-bronze text-white hover:bg-bronze/80 transition-colors disabled:opacity-40 rounded-sm"
+                      className="px-4 py-2 bg-accent text-white hover:bg-accent/80 transition-colors disabled:opacity-40 rounded-sm"
                     >
                       <Send size={14} />
                     </button>
@@ -361,7 +361,7 @@ export default function Messages() {
                 <p className="text-[13px] text-ink-500 mb-1">{unfriendPopup.otherNickname} 已将你移出好友列表</p>
                 <p className="text-[12px] text-ink-400 mb-6">聊天记录将被清除</p>
                 <div className="w-12 h-12 rounded-full bg-parchment-100 flex items-center justify-center mx-auto">
-                  <span className="font-display text-xl text-bronze">{countdown}</span>
+                  <span className="font-display text-xl text-accent">{countdown}</span>
                 </div>
                 <p className="text-[11px] text-ink-300 mt-3">{countdown}秒后自动关闭</p>
               </motion.div>

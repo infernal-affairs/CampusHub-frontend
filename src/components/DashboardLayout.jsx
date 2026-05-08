@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck, Home, MessageCircle } from 'lucide-react'
+import { User, Users, LogOut, ChevronLeft, Menu, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck, Home, MessageCircle, FileText } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { authApi } from '../api/auth'
 import { userApi } from '../api/user'
@@ -17,6 +17,9 @@ let _cachedDots = {}
 const ROLE_THEMES = {
   ADMIN: {
     accent: '#607B8A',
+    accentRgb: '96 123 138',
+    accentLightRgb: '128 153 166',
+    accentDarkRgb: '77 98 112',
     bg: 'bg-gradient-to-br from-[#dfe4e8] via-[#d8dde2] to-[#cdd4da]',
     sidebar: 'bg-gradient-to-b from-ink-900 via-[#1e2730] to-[#182028]',
     topBar: 'bg-[#e3e8ec]/70',
@@ -30,6 +33,9 @@ const ROLE_THEMES = {
   },
   ORGANIZER: {
     accent: '#4D8A84',
+    accentRgb: '77 138 132',
+    accentLightRgb: '109 168 162',
+    accentDarkRgb: '61 110 106',
     bg: 'bg-gradient-to-br from-[#d8e4e2] via-[#d0dcd9] to-[#c4d4d0]',
     sidebar: 'bg-gradient-to-b from-ink-900 via-[#18282a] to-[#142224]',
     topBar: 'bg-[#dde8e6]/70',
@@ -43,6 +49,9 @@ const ROLE_THEMES = {
   },
   STUDENT: {
     accent: '#8C7468',
+    accentRgb: '140 116 104',
+    accentLightRgb: '168 146 136',
+    accentDarkRgb: '112 92 82',
     bg: 'bg-gradient-to-br from-[#e6e0dc] via-[#dfd8d4] to-[#d4ccc6]',
     sidebar: 'bg-gradient-to-b from-ink-900 via-[#2a221e] to-[#221c18]',
     topBar: 'bg-[#eae4e0]/70',
@@ -73,6 +82,7 @@ const NAV_ITEMS = [
   { path: '/dashboard/categories', label: '分类管理', icon: Tag, role: 'ADMIN' },
   { path: '/dashboard/users', label: '用户管理', icon: Users, role: 'ADMIN' },
   { path: '/dashboard/stats', label: '数据统计', icon: LayoutDashboard, role: 'ADMIN' },
+  { path: '/dashboard/operation-logs', label: '操作日志', icon: FileText, role: 'ADMIN' },
   { path: '/dashboard/profile', label: '个人资料', icon: User },
 ]
 
@@ -209,7 +219,7 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className={`min-h-screen ${theme.bg} flex`}>
+    <div className={`min-h-screen ${theme.bg} flex`} style={{ '--accent': theme.accentRgb, '--accent-light': theme.accentLightRgb, '--accent-dark': theme.accentDarkRgb }}>
       {/* Mobile overlay */}
       <AnimatePresence>
         {mobileOpen && (

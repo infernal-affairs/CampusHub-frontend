@@ -19,6 +19,7 @@ export const activityApi = {
   getRegistrations: (id) => api.get(`/activities/${id}/registrations`),
   getCheckinCode: (id) => api.get(`/activities/${id}/checkin-code`),
   getMyRegistrations: () => api.get('/activities/my-registrations'),
+  dismissRegistration: (regId) => api.delete(`/activities/registrations/${regId}`),
 
   // 报名审核
   approveRegistration: (regId) => api.put(`/activities/registrations/${regId}/approve`),

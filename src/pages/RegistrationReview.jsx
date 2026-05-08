@@ -28,7 +28,7 @@ function DetailModal({ registration, questions, onClose, onApprove, onReject, ac
           <X size={18} />
         </button>
         <h3 className="font-display text-xl text-ink-900 mb-1">报名详情</h3>
-        <div className="w-8 h-px bg-bronze/40 mb-5" />
+        <div className="w-8 h-px bg-accent/40 mb-5" />
 
         <div className="space-y-3 text-[13px] font-sans">
           <div className="flex justify-between border-b border-parchment-300/40 pb-2">
@@ -260,7 +260,7 @@ export default function RegistrationReview() {
       <div>
         <div className="mb-8">
           <h2 className="font-display text-2xl text-ink-900 mb-1">报名审核</h2>
-          <div className="w-10 h-px bg-bronze/40 mb-2" />
+          <div className="w-10 h-px bg-accent/40 mb-2" />
           <p className="text-[13px] font-sans text-ink-400">审核报名申请，通过或拒绝报名，管理报名名单</p>
         </div>
 
@@ -276,7 +276,7 @@ export default function RegistrationReview() {
 
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -294,7 +294,7 @@ export default function RegistrationReview() {
                   <button key={act.id} onClick={() => selectActivity(act)}
                     className={`w-full text-left px-3 py-2.5 transition-all duration-200 border ${
                       selectedActivity?.id === act.id
-                        ? 'border-bronze/40 bg-bronze/5'
+                        ? 'border-accent/40 bg-accent/5'
                         : pendingMap[String(act.id)] ? 'border-orange-300/60 bg-orange-50/30 hover:border-orange-400' : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
                     }`}
                   >
@@ -324,7 +324,7 @@ export default function RegistrationReview() {
                   <button key={act.id} onClick={() => selectActivity(act)}
                     className={`w-full text-left px-3 py-2.5 transition-all duration-200 border ${
                       selectedActivity?.id === act.id
-                        ? 'border-bronze/40 bg-bronze/5'
+                        ? 'border-accent/40 bg-accent/5'
                         : pendingMap[String(act.id)] ? 'border-orange-300/60 bg-orange-50/30 hover:border-orange-400' : 'border-parchment-300/40 bg-parchment-50 hover:border-parchment-400'
                     }`}
                   >
@@ -355,7 +355,7 @@ export default function RegistrationReview() {
                 </div>
               ) : regLoading ? (
                 <div className="flex justify-center py-20">
-                  <Loader2 size={20} className="animate-spin text-bronze" />
+                  <Loader2 size={20} className="animate-spin text-accent" />
                 </div>
               ) : (
                 <div>
@@ -373,11 +373,11 @@ export default function RegistrationReview() {
                       </div>
                       <div className="flex items-center gap-2">
                         <button onClick={() => exportList('all')}
-                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-accent hover:border-accent transition-all duration-300">
                           <Download size={12} /> 导出报名名单
                         </button>
                         <button onClick={() => exportList('approved')}
-                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-accent hover:border-accent transition-all duration-300">
                           <Download size={12} /> 导出待签到人员名单
                         </button>
                       </div>
@@ -441,7 +441,7 @@ export default function RegistrationReview() {
                           <span className="col-span-2 text-ink-500 text-[12px]">{formatDate(r.registeredAt)}</span>
                           <div className="col-span-4 flex items-center justify-end gap-1.5">
                             <button onClick={() => setViewReg(r)}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-bronze hover:border-bronze transition-all duration-300">
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-sans border border-parchment-300 text-ink-500 hover:text-accent hover:border-accent transition-all duration-300">
                               <Eye size={11} /> 详情
                             </button>
                           </div>

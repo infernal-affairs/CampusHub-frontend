@@ -47,29 +47,29 @@ function CategoryFormModal({ category, onClose, onSaved }) {
         </button>
 
         <h3 className="font-display text-xl text-ink-900 mb-1">{isEdit ? '编辑分类' : '新建分类'}</h3>
-        <div className="w-8 h-px bg-bronze/40 mb-6" />
+        <div className="w-8 h-px bg-accent/40 mb-6" />
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">分类名称</label>
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required
-              className="auth-input !py-2" placeholder="例如：学术讲座" />
+              className="form-input !py-2" placeholder="例如：学术讲座" />
           </div>
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">描述</label>
             <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="auth-input !py-2" placeholder="简要描述" />
+              className="form-input !py-2" placeholder="简要描述" />
           </div>
           <div>
             <label className="block text-[11px] font-sans text-ink-400 mb-1">排序</label>
             <input type="number" value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
-              className="auth-input !py-2" placeholder="越小越靠前" />
+              className="form-input !py-2" placeholder="越小越靠前" />
           </div>
 
           {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
 
           <div className="pt-2">
-            <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
+            <button type="submit" disabled={loading} className="form-btn flex items-center justify-center gap-2">
               {loading && <Loader2 size={14} className="animate-spin" />}
               {loading ? '保存中...' : isEdit ? '保存修改' : '创建分类'}
             </button>
@@ -132,7 +132,7 @@ export default function CategoryManagement() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">分类管理</h2>
-            <div className="mt-2 w-10 h-px bg-bronze/40" />
+            <div className="mt-2 w-10 h-px bg-accent/40" />
           </div>
           <button onClick={() => { setEditTarget(null); setShowForm(true) }}
             className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-sans text-parchment-50 bg-ink-900 hover:bg-ink-700 transition-colors duration-300"
@@ -156,7 +156,7 @@ export default function CategoryManagement() {
         {/* Table */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : categories.length === 0 ? (
           <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -198,7 +198,7 @@ export default function CategoryManagement() {
                     ><Pen size={13} /></button>
                     <button onClick={() => handleToggle(cat)}
                       disabled={actionLoading === `toggle-${cat.id}`}
-                      className="p-1.5 text-ink-400 hover:text-bronze transition-colors disabled:opacity-40" title="切换状态"
+                      className="p-1.5 text-ink-400 hover:text-accent transition-colors disabled:opacity-40" title="切换状态"
                     >
                       {actionLoading === `toggle-${cat.id}` ? <Loader2 size={13} className="animate-spin" /> :
                         cat.enabled === 1 ? <ToggleRight size={16} className="text-green-600" /> : <ToggleLeft size={16} />}

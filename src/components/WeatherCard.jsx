@@ -705,7 +705,7 @@ export default function WeatherCard() {
               <button
                 onClick={handleRelocate}
                 disabled={locating}
-                className="w-full text-left px-3 py-2 text-[12px] font-sans text-bronze hover:bg-parchment-200/60 transition-colors flex items-center gap-1.5 border-b border-parchment-300/30"
+                className="w-full text-left px-3 py-2 text-[12px] font-sans text-accent hover:bg-parchment-200/60 transition-colors flex items-center gap-1.5 border-b border-parchment-300/30"
               >
                 <MapPin size={12} />
                 {locating ? '正在定位...' : '自动定位当前位置'}
@@ -783,7 +783,7 @@ export default function WeatherCard() {
       </div>
 
       {/* Bottom accent line */}
-      <div className={`absolute bottom-0 left-0 right-0 h-[2px] ${isNight ? 'bg-bronze/25' : 'bg-bronze/15'}`} />
+      <div className={`absolute bottom-0 left-0 right-0 h-[2px] ${isNight ? 'bg-accent/25' : 'bg-accent/15'}`} />
     </motion.div>
   )
 }

@@ -102,7 +102,7 @@ function ActivityDetailPanel({ activity, onClose, onAction }) {
                 {STATUS_LABEL[a.status] || a.status}
               </span>
             </div>
-            <div className="w-8 h-px bg-bronze/40 mb-4" />
+            <div className="w-8 h-px bg-accent/40 mb-4" />
             <span className="text-[11px] font-sans text-ink-400">{a.categoryName || '未分类'}</span>
           </div>
 
@@ -163,7 +163,7 @@ function ActivityDetailPanel({ activity, onClose, onAction }) {
                   <div>
                     <label className="block text-[11px] font-sans text-ink-400 mb-2">驳回原因</label>
                     <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={3} required
-                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-bronze transition-colors duration-300 resize-none"
+                      className="w-full px-0 py-2 bg-transparent border-0 border-b border-ink-300 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
                       placeholder="请说明驳回原因..." />
                   </div>
                   <button type="submit" disabled={loading === 'reject'}
@@ -236,7 +236,7 @@ export default function AdminActivityManagement() {
       <div>
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">活动管理</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
           <p className="mt-3 text-[13px] font-sans text-ink-500">管理所有活动，审核、下架</p>
         </div>
 
@@ -246,11 +246,11 @@ export default function AdminActivityManagement() {
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
             <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜索活动名称、创建者..."
-              className="w-full pl-9 pr-4 py-2.5 text-[13px] font-sans text-ink-800 bg-parchment-50 border border-parchment-300/60 focus:border-bronze focus:outline-none placeholder:text-ink-400 transition-colors duration-300"
+              className="w-full pl-9 pr-4 py-2.5 text-[13px] font-sans text-ink-800 bg-parchment-50 border border-parchment-300/60 focus:border-accent focus:outline-none placeholder:text-ink-400 transition-colors duration-300"
             />
           </div>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2.5 text-[13px] font-sans text-ink-700 bg-parchment-50 border border-parchment-300/60 focus:border-bronze focus:outline-none transition-colors duration-300 appearance-none cursor-pointer"
+            className="px-3 py-2.5 text-[13px] font-sans text-ink-700 bg-parchment-50 border border-parchment-300/60 focus:border-accent focus:outline-none transition-colors duration-300 appearance-none cursor-pointer"
           >
             <option value="">全部状态</option>
             {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -269,7 +269,7 @@ export default function AdminActivityManagement() {
 
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-20 text-center bg-parchment-50 border border-parchment-300/50">
@@ -308,7 +308,7 @@ export default function AdminActivityManagement() {
                   </div>
                   <div className="flex items-center">
                     <button onClick={() => setSelected(act)}
-                      className="flex items-center gap-1 text-[12px] font-sans text-bronze hover:text-bronze-dark transition-colors"
+                      className="flex items-center gap-1 text-[12px] font-sans text-accent hover:text-accent-dark transition-colors"
                     >
                       <Eye size={13} />
                       详情

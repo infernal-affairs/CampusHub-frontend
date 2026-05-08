@@ -17,7 +17,7 @@ function RoleTag({ role }) {
   const colors = {
     STUDENT: 'border-ink-300 text-ink-600',
     ORGANIZER: 'border-blue-300 text-blue-600',
-    ADMIN: 'border-bronze text-bronze',
+    ADMIN: 'border-accent text-accent',
   }
   return (
     <span className={`inline-block px-2 py-0.5 text-[11px] font-sans border tracking-wide ${colors[role] || 'border-ink-300 text-ink-500'}`}>
@@ -179,14 +179,14 @@ function UserPanel({ userId, onClose, onRefresh }) {
         <div className="flex-1 overflow-y-auto p-6">
           {loading ? (
             <div className="flex justify-center py-16">
-              <Loader2 size={20} className="animate-spin text-bronze" />
+              <Loader2 size={20} className="animate-spin text-accent" />
             </div>
           ) : user ? (
             <div className="space-y-6">
               {/* Avatar + name */}
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-ink-900 flex items-center justify-center flex-shrink-0">
-                  <span className="text-base font-sans text-bronze font-medium">
+                  <span className="text-base font-sans text-accent font-medium">
                     {(user.nickname || user.username || 'U').charAt(0).toUpperCase()}
                   </span>
                 </div>
@@ -225,7 +225,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
                   {availableRoles.length > 0 && (
                     <button
                       onClick={() => setShowAssign(!showAssign)}
-                      className="flex items-center gap-1 text-[11px] font-sans text-bronze hover:text-bronze-dark transition-colors"
+                      className="flex items-center gap-1 text-[11px] font-sans text-accent hover:text-accent-dark transition-colors"
                     >
                       <UserPlus size={13} />
                       分配角色
@@ -269,7 +269,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
                               key={r}
                               type="button"
                               onClick={() => setAssignForm({ ...assignForm, roleCode: r })}
-                              className={`px-3 py-1.5 text-[12px] font-sans border transition-all duration-300 ${assignForm.roleCode === r ? 'border-bronze bg-bronze/8 text-bronze' : 'border-parchment-300 text-ink-500 hover:border-ink-400'}`}
+                              className={`px-3 py-1.5 text-[12px] font-sans border transition-all duration-300 ${assignForm.roleCode === r ? 'border-accent bg-accent/8 text-accent' : 'border-parchment-300 text-ink-500 hover:border-ink-400'}`}
                             >
                               {ROLE_LABEL[r]}
                             </button>
@@ -283,7 +283,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
                           <input
                             value={assignForm.staffNo}
                             onChange={(e) => setAssignForm({ ...assignForm, staffNo: e.target.value })}
-                            className="auth-input !py-2"
+                            className="form-input !py-2"
                             placeholder="请输入工号"
                             required
                           />
@@ -296,7 +296,7 @@ function UserPanel({ userId, onClose, onRefresh }) {
                           <input
                             value={assignForm.department}
                             onChange={(e) => setAssignForm({ ...assignForm, department: e.target.value })}
-                            className="auth-input !py-2"
+                            className="form-input !py-2"
                             placeholder="所属部门/社团"
                           />
                         </div>
@@ -422,7 +422,7 @@ export default function UserManagement() {
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">用户管理</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
         </div>
 
         {/* Filters */}
@@ -434,7 +434,7 @@ export default function UserManagement() {
               value={query.keyword}
               onChange={(e) => setQuery({ ...query, keyword: e.target.value })}
               placeholder="搜索用户名、姓名、邮箱、手机号..."
-              className="w-full pl-9 pr-4 py-2.5 text-[13px] font-sans text-ink-800 bg-parchment-50 border border-parchment-300/60 focus:border-bronze focus:outline-none placeholder:text-ink-400 transition-colors duration-300"
+              className="w-full pl-9 pr-4 py-2.5 text-[13px] font-sans text-ink-800 bg-parchment-50 border border-parchment-300/60 focus:border-accent focus:outline-none placeholder:text-ink-400 transition-colors duration-300"
             />
           </form>
 
@@ -443,7 +443,7 @@ export default function UserManagement() {
             <select
               value={query.status ?? ''}
               onChange={(e) => setQuery({ ...query, status: e.target.value === '' ? null : Number(e.target.value), pageNum: 1 })}
-              className="px-3 py-2.5 text-[13px] font-sans text-ink-700 bg-parchment-50 border border-parchment-300/60 focus:border-bronze focus:outline-none transition-colors duration-300 appearance-none cursor-pointer"
+              className="px-3 py-2.5 text-[13px] font-sans text-ink-700 bg-parchment-50 border border-parchment-300/60 focus:border-accent focus:outline-none transition-colors duration-300 appearance-none cursor-pointer"
             >
               <option value="">全部状态</option>
               <option value="1">正常</option>
@@ -456,7 +456,7 @@ export default function UserManagement() {
             <select
               value={query.roleCode}
               onChange={(e) => setQuery({ ...query, roleCode: e.target.value, pageNum: 1 })}
-              className="px-3 py-2.5 text-[13px] font-sans text-ink-700 bg-parchment-50 border border-parchment-300/60 focus:border-bronze focus:outline-none transition-colors duration-300 appearance-none cursor-pointer"
+              className="px-3 py-2.5 text-[13px] font-sans text-ink-700 bg-parchment-50 border border-parchment-300/60 focus:border-accent focus:outline-none transition-colors duration-300 appearance-none cursor-pointer"
             >
               <option value="">全部角色</option>
               <option value="STUDENT">学生</option>
@@ -478,7 +478,7 @@ export default function UserManagement() {
           {/* Rows */}
           {loading ? (
             <div className="flex justify-center py-16">
-              <Loader2 size={20} className="animate-spin text-bronze" />
+              <Loader2 size={20} className="animate-spin text-accent" />
             </div>
           ) : users.length === 0 ? (
             <div className="py-16 text-center">
@@ -498,7 +498,7 @@ export default function UserManagement() {
                   {/* User info */}
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-ink-900 flex items-center justify-center flex-shrink-0">
-                      <span className="text-[11px] font-sans text-bronze font-medium">
+                      <span className="text-[11px] font-sans text-accent font-medium">
                         {(u.nickname || u.username || 'U').charAt(0).toUpperCase()}
                       </span>
                     </div>
@@ -528,7 +528,7 @@ export default function UserManagement() {
 
                   {/* Action hint */}
                   <div className="hidden md:flex items-center">
-                    <span className="text-[11px] font-sans text-ink-400 group-hover:text-bronze transition-colors">详情 →</span>
+                    <span className="text-[11px] font-sans text-ink-400 group-hover:text-accent transition-colors">详情 →</span>
                   </div>
                 </motion.div>
               ))}

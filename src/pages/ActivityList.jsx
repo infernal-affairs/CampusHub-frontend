@@ -63,7 +63,7 @@ export default function ActivityList() {
         {/* Header */}
         <div className="mb-8">
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">活动广场</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
         </div>
 
         {/* Category filter bar */}
@@ -71,7 +71,7 @@ export default function ActivityList() {
           <button
             onClick={() => setQuery({ ...query, categoryId: '', pageNum: 1 })}
             className={`px-4 py-1.5 text-[12px] font-sans border transition-all duration-300 ${
-              !query.categoryId ? 'border-bronze bg-bronze/8 text-bronze' : 'border-parchment-300 text-ink-500 hover:border-ink-400'
+              !query.categoryId ? 'border-accent bg-accent/8 text-accent' : 'border-parchment-300 text-ink-500 hover:border-ink-400'
             }`}
           >
             全部
@@ -88,7 +88,7 @@ export default function ActivityList() {
                 c.enabled !== 1
                   ? 'border-parchment-200 text-ink-300 bg-parchment-100 cursor-not-allowed line-through'
                   : query.categoryId === c.id
-                    ? 'border-bronze bg-bronze/8 text-bronze'
+                    ? 'border-accent bg-accent/8 text-accent'
                     : 'border-parchment-300 text-ink-500 hover:border-ink-400'
               }`}
             >
@@ -106,7 +106,7 @@ export default function ActivityList() {
               value={query.keyword}
               onChange={(e) => setQuery({ ...query, keyword: e.target.value })}
               placeholder="搜索活动名称..."
-              className="w-full pl-9 pr-4 py-2.5 text-[13px] font-sans text-ink-800 bg-parchment-50 border border-parchment-300/60 focus:border-bronze focus:outline-none placeholder:text-ink-400 transition-colors duration-300"
+              className="w-full pl-9 pr-4 py-2.5 text-[13px] font-sans text-ink-800 bg-parchment-50 border border-parchment-300/60 focus:border-accent focus:outline-none placeholder:text-ink-400 transition-colors duration-300"
             />
           </form>
         </div>
@@ -114,7 +114,7 @@ export default function ActivityList() {
         {/* Activity Grid */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 size={24} className="animate-spin text-bronze" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         ) : activities.length === 0 ? (
           <div className="py-20 text-center">
@@ -131,7 +131,7 @@ export default function ActivityList() {
               >
                 <Link
                   to={`/dashboard/activities/${act.id}`}
-                  className="block bg-parchment-50 border border-parchment-300/50 hover:border-bronze/30 transition-all duration-300 group overflow-hidden"
+                  className="block bg-parchment-50 border border-parchment-300/50 hover:border-accent/30 transition-all duration-300 group overflow-hidden"
                 >
                   {act.posterUrl && (
                     <div className="w-full h-36 overflow-hidden">
@@ -150,7 +150,7 @@ export default function ActivityList() {
                     </div>
 
                     {/* Title */}
-                    <h3 className="font-display text-lg text-ink-900 leading-snug mb-3 group-hover:text-bronze transition-colors duration-300 line-clamp-2">
+                    <h3 className="font-display text-lg text-ink-900 leading-snug mb-3 group-hover:text-accent transition-colors duration-300 line-clamp-2">
                       {act.title}
                     </h3>
 

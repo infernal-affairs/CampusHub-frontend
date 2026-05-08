@@ -20,6 +20,7 @@ import OrganizerDashboard from './pages/OrganizerDashboard'
 import Home from './pages/Home'
 import Messages from './pages/Messages'
 import Friends from './pages/Friends'
+import OperationLogs from './pages/OperationLogs'
 import { storage } from './utils/storage'
 
 function RequireAuth({ children }) {
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/dashboard/categories" element={<RequireAuth><RequireRole role="ADMIN"><CategoryManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/users" element={<RequireAuth><RequireRole role="ADMIN"><UserManagement /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/stats" element={<RequireAuth><RequireRole role="ADMIN"><AdminDashboard /></RequireRole></RequireAuth>} />
+        <Route path="/dashboard/operation-logs" element={<RequireAuth><RequireRole role="ADMIN"><OperationLogs /></RequireRole></RequireAuth>} />
 
         <Route path="/dashboard" element={<Navigate to="/dashboard/home" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />

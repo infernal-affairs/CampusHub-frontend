@@ -60,7 +60,7 @@ function EditField({ label, value, onChange, type = 'text' }) {
               className={`
                 px-4 py-1.5 text-[13px] font-sans border transition-all duration-300
                 ${value === opt.v
-                  ? 'border-bronze bg-bronze/8 text-bronze'
+                  ? 'border-accent bg-accent/8 text-accent'
                   : 'border-parchment-300 text-ink-500 hover:border-ink-400'
                 }
               `}
@@ -82,7 +82,7 @@ function EditField({ label, value, onChange, type = 'text' }) {
         type={type}
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
-        className="auth-input !py-2"
+        className="form-input !py-2"
         placeholder={`请输入${label}`}
       />
     </div>
@@ -139,7 +139,7 @@ function PasswordModal({ onClose }) {
         </button>
 
         <h3 className="font-display text-xl text-ink-900 mb-1">修改密码</h3>
-        <div className="w-8 h-px bg-bronze/40 mb-6" />
+        <div className="w-8 h-px bg-accent/40 mb-6" />
 
         {success ? (
           <motion.div
@@ -165,7 +165,7 @@ function PasswordModal({ onClose }) {
             )}
 
             <div className="pt-4">
-              <button type="submit" disabled={loading} className="auth-btn flex items-center justify-center gap-2">
+              <button type="submit" disabled={loading} className="form-btn flex items-center justify-center gap-2">
                 {loading && <Loader2 size={14} className="animate-spin" />}
                 {loading ? '提交中...' : '确认修改'}
               </button>
@@ -247,7 +247,7 @@ export default function Profile() {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center h-64">
-          <Loader2 size={24} className="animate-spin text-bronze" />
+          <Loader2 size={24} className="animate-spin text-accent" />
         </div>
       </DashboardLayout>
     )
@@ -312,7 +312,7 @@ export default function Profile() {
       <div className="flex items-end justify-between mb-8">
         <div>
           <h2 className="font-display text-[1.75rem] font-medium text-ink-900 leading-tight">个人资料</h2>
-          <div className="mt-2 w-10 h-px bg-bronze/40" />
+          <div className="mt-2 w-10 h-px bg-accent/40" />
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -378,7 +378,7 @@ export default function Profile() {
                   <img src={avatarUrl} alt="头像" className="w-20 h-20 rounded-full object-cover border-2 border-parchment-300/60" />
                 ) : (
                   <div className="w-20 h-20 rounded-full bg-ink-900 flex items-center justify-center border-2 border-parchment-300/60">
-                    <span className="text-2xl font-display text-bronze font-medium">
+                    <span className="text-2xl font-display text-accent font-medium">
                       {displayName.charAt(0).toUpperCase()}
                     </span>
                   </div>
@@ -436,7 +436,7 @@ export default function Profile() {
               {p.roles?.map(role => (
                 <span
                   key={role}
-                  className="px-3 py-1 text-[12px] font-sans tracking-wide border border-bronze/30 text-bronze bg-bronze/5"
+                  className="px-3 py-1 text-[12px] font-sans tracking-wide border border-accent/30 text-accent bg-accent/5"
                 >
                   {role === 'STUDENT' ? '学生' : role === 'ORGANIZER' ? '组织者' : role === 'ADMIN' ? '管理员' : role}
                 </span>
@@ -488,7 +488,7 @@ export default function Profile() {
                 <img src={p.avatar} alt="头像" className="w-14 h-14 rounded-full object-cover flex-shrink-0" />
               ) : (
                 <div className="w-14 h-14 rounded-full bg-ink-900 flex items-center justify-center flex-shrink-0">
-                  <span className="text-lg font-display text-bronze font-medium">
+                  <span className="text-lg font-display text-accent font-medium">
                     {(p.nickname || p.username || 'U').charAt(0).toUpperCase()}
                   </span>
                 </div>

@@ -141,7 +141,7 @@ export default function Friends() {
               onClick={() => setTab(t.key)}
               className={`px-4 py-2.5 text-[13px] font-sans transition-all duration-200 border-b-2 ${
                 tab === t.key
-                  ? 'border-bronze text-bronze font-medium'
+                  ? 'border-accent text-accent font-medium'
                   : 'border-transparent text-ink-400 hover:text-ink-700'
               }`}
             >
@@ -162,10 +162,10 @@ export default function Friends() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.03 }}
-                className="flex items-center gap-4 p-4 bg-parchment-50 border border-parchment-300/50 hover:border-bronze/20 transition-all duration-300"
+                className="flex items-center gap-4 p-4 bg-parchment-50 border border-parchment-300/50 hover:border-accent/20 transition-all duration-300"
               >
                 <div
-                  className="w-10 h-10 rounded-full bg-bronze/10 flex items-center justify-center text-bronze text-sm font-medium overflow-hidden cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-sm font-medium overflow-hidden cursor-pointer"
                   onClick={() => handleViewProfile(f.friendId)}
                 >
                   {f.avatar ? <img src={f.avatar} className="w-full h-full object-cover rounded-full" /> : (f.remark || f.nickname || '?')[0]}
@@ -180,14 +180,14 @@ export default function Friends() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => navigate(`/dashboard/messages?chat=${f.friendId}`)}
-                    className="p-2 text-ink-400 hover:text-bronze transition-colors"
+                    className="p-2 text-ink-400 hover:text-accent transition-colors"
                     title="发消息"
                   >
                     <MessageCircle size={16} />
                   </button>
                   <button
                     onClick={() => openRemarkModal(f)}
-                    className="p-2 text-ink-400 hover:text-bronze transition-colors"
+                    className="p-2 text-ink-400 hover:text-accent transition-colors"
                     title="编辑备注"
                   >
                     <Edit3 size={16} />
@@ -220,7 +220,7 @@ export default function Friends() {
                   transition={{ delay: idx * 0.03 }}
                   className="flex items-center gap-4 p-4 bg-parchment-50 border border-parchment-300/50 mb-2"
                 >
-                  <div className="w-10 h-10 rounded-full bg-bronze/10 flex items-center justify-center text-bronze text-sm font-medium overflow-hidden">
+                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-sm font-medium overflow-hidden">
                     {r.fromAvatar ? <img src={r.fromAvatar} className="w-full h-full object-cover rounded-full" /> : (r.fromNickname || '?')[0]}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -230,7 +230,7 @@ export default function Friends() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleAccept(r.id)}
-                      className="px-3 py-1.5 text-[12px] font-sans bg-bronze/10 text-bronze hover:bg-bronze/20 transition-colors"
+                      className="px-3 py-1.5 text-[12px] font-sans bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
                     >
                       <Check size={14} className="inline mr-1" />同意
                     </button>
@@ -257,7 +257,7 @@ export default function Friends() {
                   transition={{ delay: idx * 0.03 }}
                   className="flex items-center gap-4 p-4 bg-parchment-50 border border-parchment-300/50 mb-2"
                 >
-                  <div className="w-10 h-10 rounded-full bg-bronze/10 flex items-center justify-center text-bronze text-sm font-medium overflow-hidden">
+                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-sm font-medium overflow-hidden">
                     {r.toAvatar ? <img src={r.toAvatar} className="w-full h-full object-cover rounded-full" /> : (r.toNickname || '?')[0]}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -286,7 +286,7 @@ export default function Friends() {
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 placeholder="输入用户名、昵称、学号、工号或手机号搜索..."
-                className="flex-1 px-4 py-2.5 text-[13px] font-sans bg-white border border-parchment-300 focus:border-bronze focus:outline-none transition-colors"
+                className="flex-1 px-4 py-2.5 text-[13px] font-sans bg-white border border-parchment-300 focus:border-accent focus:outline-none transition-colors"
               />
               <button
                 onClick={handleSearch}
@@ -306,7 +306,7 @@ export default function Friends() {
                   transition={{ delay: idx * 0.03 }}
                   className="flex items-center gap-4 p-4 bg-parchment-50 border border-parchment-300/50"
                 >
-                  <div className="w-10 h-10 rounded-full bg-bronze/10 flex items-center justify-center text-bronze text-sm font-medium overflow-hidden">
+                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-sm font-medium overflow-hidden">
                     {u.avatar ? <img src={u.avatar} className="w-full h-full object-cover rounded-full" /> : (u.nickname || u.username || '?')[0]}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -334,7 +334,7 @@ export default function Friends() {
                   ) : (
                     <button
                       onClick={() => handleAddFriend(u.userId)}
-                      className="px-3 py-1.5 text-[12px] font-sans bg-bronze/10 text-bronze hover:bg-bronze/20 transition-colors"
+                      className="px-3 py-1.5 text-[12px] font-sans bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
                     >
                       <UserPlus size={14} className="inline mr-1" />添加好友
                     </button>
@@ -366,7 +366,7 @@ export default function Friends() {
                   <button onClick={() => setProfileModal(null)} className="text-ink-400 hover:text-ink-700"><X size={18} /></button>
                 </div>
                 <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 rounded-full bg-bronze/10 flex items-center justify-center text-bronze text-lg font-medium overflow-hidden">
+                  <div className="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center text-accent text-lg font-medium overflow-hidden">
                     {profileModal.avatar ? <img src={profileModal.avatar} className="w-full h-full object-cover rounded-full" /> : (profileModal.nickname || '?')[0]}
                   </div>
                   <div>
@@ -435,7 +435,7 @@ export default function Friends() {
                   value={remarkValue}
                   onChange={(e) => setRemarkValue(e.target.value)}
                   placeholder="输入好友备注"
-                  className="w-full px-3 py-2 text-[13px] font-sans border border-parchment-300 focus:border-bronze focus:outline-none mb-4"
+                  className="w-full px-3 py-2 text-[13px] font-sans border border-parchment-300 focus:border-accent focus:outline-none mb-4"
                 />
                 <div className="flex gap-2 justify-end">
                   <button onClick={() => setRemarkModal(null)} className="px-4 py-2 text-[13px] text-ink-500 hover:text-ink-700">取消</button>
