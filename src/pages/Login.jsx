@@ -46,7 +46,8 @@ export default function Login() {
           nickname: res.data.nickname,
           roles: res.data.roles,
         })
-        navigate('/dashboard/home')
+        const roles = res.data.roles || []
+        navigate(roles.includes('ADMIN') ? '/dashboard/admin-home' : '/dashboard/home')
       } else {
         setError(res.message || '登录失败')
       }

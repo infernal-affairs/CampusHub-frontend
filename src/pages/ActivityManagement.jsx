@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, ImagePlus, HelpCircle } from 'lucide-react'
+import { Loader2, Plus, Pen, Trash2, Send, Undo2, X, Clock, MapPin, Users, ImagePlus, HelpCircle, FileText, Image } from 'lucide-react'
 import DashboardLayout from '../components/DashboardLayout'
 import { activityApi } from '../api/activity'
 
@@ -265,6 +265,140 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
   )
 }
 
+function SummaryModal({ activity, onClose, onSaved }) {
+  const [content, setContent] = useState('')
+  const [images, setImages] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState('')
+  const [existingSummary, setExistingSummary] = useState(null)
+  const [loadingExisting, setLoadingExisting] = useState(true)
+
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const { data: res } = await activityApi.getSummary(activity.id)
+        if (res.code === 200 && res.data) {
+          setExistingSummary(res.data)
+          setContent(res.data.content || '')
+          setImages(res.data.images ? res.data.images.split(',').filter(Boolean) : [])
+        }
+      } catch (e) { /* no existing summary */ }
+      finally { setLoadingExisting(false) }
+    })()
+  }, [activity.id])
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setError('请上传图片文件'); return }
+    if (file.size > 10 * 1024 * 1024) { setError('图片不超过10MB'); return }
+    if (images.length >= 9) { setError('最多上传9张图片'); return }
+    setUploading(true)
+    setError('')
+    try {
+      const { data: res } = await activityApi.uploadPoster(file)
+      if (res.code === 200) setImages(prev => [...prev, res.data.url])
+      else setError(res.message)
+    } catch (err) { setError('图片上传失败') }
+    finally { setUploading(false) }
+  }
+
+  const removeImage = (idx) => setImages(prev => prev.filter((_, i) => i !== idx))
+
+  const handleSubmit = async () => {
+    if (!content.trim()) { setError('请填写总结内容'); return }
+    setLoading(true)
+    setError('')
+    try {
+      const { data: res } = await activityApi.submitSummary(activity.id, {
+        content: content.trim(),
+        images: images.join(',') || null,
+      })
+      if (res.code === 200) { onSaved(); onClose() }
+      else setError(res.message)
+    } catch (err) { setError(err.response?.data?.message || '提交失败') }
+    finally { setLoading(false) }
+  }
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-ink-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 12 }}
+        transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="bg-parchment-50 w-full max-w-[560px] max-h-[85vh] overflow-y-auto p-8 shadow-xl relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button onClick={onClose} className="absolute top-4 right-4 text-ink-400 hover:text-ink-700 transition-colors">
+          <X size={18} />
+        </button>
+
+        <div className="flex items-center gap-2.5 mb-1">
+          <FileText size={18} className="text-accent" />
+          <h3 className="font-display text-xl text-ink-900">
+            {existingSummary ? '编辑活动总结' : '撰写活动总结'}
+          </h3>
+        </div>
+        <p className="text-[12px] font-sans text-ink-400 mb-1">活动：{activity.title}</p>
+        <div className="w-8 h-px bg-accent/40 mb-6" />
+
+        {loadingExisting ? (
+          <div className="flex justify-center py-12">
+            <Loader2 size={20} className="animate-spin text-accent" />
+          </div>
+        ) : (
+          <>
+            <p className="text-[11px] font-sans text-ink-400 mb-4">
+              提交后将通知所有已签到的参与者，并发布到活动讨论区。
+            </p>
+
+            <div className="mb-4">
+              <label className="block text-[11px] font-sans text-ink-400 mb-1">总结内容</label>
+              <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={6}
+                className="w-full px-3 py-2.5 bg-transparent border border-parchment-300/60 text-ink-900 text-[14px] font-sans placeholder:text-ink-400 focus:outline-none focus:border-accent transition-colors duration-300 resize-none"
+                placeholder="分享本次活动的精彩瞬间、收获与感悟..." />
+            </div>
+
+            <div className="mb-5">
+              <label className="block text-[11px] font-sans text-ink-400 mb-2">活动图片（可选，最多9张）</label>
+              <div className="flex flex-wrap gap-2">
+                {images.map((url, i) => (
+                  <div key={i} className="relative w-20 h-20 border border-parchment-300/50 overflow-hidden">
+                    <img src={url} alt="" className="w-full h-full object-cover" />
+                    <button type="button" onClick={() => removeImage(i)}
+                      className="absolute top-0.5 right-0.5 w-5 h-5 flex items-center justify-center bg-ink-900/60 text-parchment-50 hover:bg-red-600 transition-colors">
+                      <X size={10} />
+                    </button>
+                  </div>
+                ))}
+                {images.length < 9 && (
+                  <label className="w-20 h-20 flex flex-col items-center justify-center border border-dashed border-parchment-400 text-ink-400 hover:text-accent hover:border-accent cursor-pointer transition-colors">
+                    {uploading ? <Loader2 size={16} className="animate-spin" /> : <Image size={16} />}
+                    <span className="text-[9px] mt-0.5">{uploading ? '上传中' : '添加图片'}</span>
+                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" disabled={uploading} />
+                  </label>
+                )}
+              </div>
+            </div>
+
+            {error && <p className="text-[13px] text-red-500 font-sans mb-3">{error}</p>}
+
+            <button onClick={handleSubmit} disabled={loading}
+              className="form-btn flex items-center justify-center gap-2 w-full">
+              {loading && <Loader2 size={14} className="animate-spin" />}
+              {loading ? '提交中...' : existingSummary ? '更新总结' : '发布总结'}
+            </button>
+          </>
+        )}
+      </motion.div>
+    </motion.div>
+  )
+}
+
 export default function ActivityManagement() {
   const [activities, setActivities] = useState([])
   const [categories, setCategories] = useState([])
@@ -273,6 +407,8 @@ export default function ActivityManagement() {
   const [editTarget, setEditTarget] = useState(null)
   const [actionLoading, setActionLoading] = useState('')
   const [msg, setMsg] = useState({ text: '', type: '' })
+  const [summaryTarget, setSummaryTarget] = useState(null)
+  const [summaryDismissed, setSummaryDismissed] = useState(new Set())
 
   const fetchActivities = useCallback(async () => {
     setLoading(true)
@@ -291,6 +427,28 @@ export default function ActivityManagement() {
   }
 
   useEffect(() => { fetchActivities(); fetchCategories() }, [fetchActivities])
+
+  // 自动弹出：已结束且未撰写总结的活动
+  useEffect(() => {
+    if (loading || activities.length === 0) return
+    const finished = activities.filter(a => a.status === 'FINISHED')
+    if (finished.length === 0) return
+    ;(async () => {
+      for (const act of finished) {
+        if (summaryDismissed.has(act.id)) continue
+        try {
+          const { data: res } = await activityApi.getSummary(act.id)
+          if (res.code !== 200 || !res.data) {
+            setSummaryTarget(act)
+            return
+          }
+        } catch (e) {
+          setSummaryTarget(act)
+          return
+        }
+      }
+    })()
+  }, [activities, loading])
 
   const showMsg = (text, type = 'success') => {
     setMsg({ text, type })
@@ -433,6 +591,11 @@ export default function ActivityManagement() {
                           >{actionLoading === `withdraw-${act.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}下架</button>
                         </>
                       )}
+                      {act.status === 'FINISHED' && (
+                        <button onClick={() => setSummaryTarget(act)}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-accent/40 text-accent hover:bg-accent/5 transition-all duration-300"
+                        ><FileText size={12} />撰写总结</button>
+                      )}
                       {['FINISHED', 'CANCELLED'].includes(act.status) && (
                         <button onClick={() => handleDelete(act.id)} disabled={actionLoading === `delete-${act.id}`}
                           className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-sans border border-red-200 text-red-500 hover:bg-red-50 transition-all duration-300 disabled:opacity-40"
@@ -463,6 +626,17 @@ export default function ActivityManagement() {
             categories={categories}
             onClose={() => setShowForm(false)}
             onSaved={fetchActivities}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Summary modal */}
+      <AnimatePresence>
+        {summaryTarget && (
+          <SummaryModal
+            activity={summaryTarget}
+            onClose={() => { setSummaryDismissed(prev => new Set(prev).add(summaryTarget.id)); setSummaryTarget(null) }}
+            onSaved={() => showMsg('活动总结已发布')}
           />
         )}
       </AnimatePresence>

@@ -18,6 +18,7 @@ import RegistrationReview from './pages/RegistrationReview'
 import CheckinManagement from './pages/CheckinManagement'
 import OrganizerDashboard from './pages/OrganizerDashboard'
 import Home from './pages/Home'
+import AdminHome from './pages/AdminHome'
 import Messages from './pages/Messages'
 import Friends from './pages/Friends'
 import OperationLogs from './pages/OperationLogs'
@@ -35,6 +36,12 @@ function RequireRole({ children, role }) {
   return children
 }
 
+function DashboardRedirect() {
+  const user = storage.getUser()
+  if (user?.roles?.includes('ADMIN')) return <Navigate to="/dashboard/admin-home" replace />
+  return <Navigate to="/dashboard/home" replace />
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -45,6 +52,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route path="/dashboard/home" element={<RequireAuth><Home /></RequireAuth>} />
+        <Route path="/dashboard/admin-home" element={<RequireAuth><RequireRole role="ADMIN"><AdminHome /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/profile" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/dashboard/activities" element={<RequireAuth><ActivityList /></RequireAuth>} />
         <Route path="/dashboard/activities/:id" element={<RequireAuth><ActivityDetail /></RequireAuth>} />
@@ -65,7 +73,7 @@ export default function App() {
         <Route path="/dashboard/stats" element={<RequireAuth><RequireRole role="ADMIN"><AdminDashboard /></RequireRole></RequireAuth>} />
         <Route path="/dashboard/operation-logs" element={<RequireAuth><RequireRole role="ADMIN"><OperationLogs /></RequireRole></RequireAuth>} />
 
-        <Route path="/dashboard" element={<Navigate to="/dashboard/home" replace />} />
+        <Route path="/dashboard" element={<RequireAuth><DashboardRedirect /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

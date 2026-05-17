@@ -56,6 +56,10 @@ export const activityApi = {
   replyQuestion: (id, questionId, content) => api.post(`/activities/${id}/qa/${questionId}/replies`, { content }),
   deleteQa: (id, qaId) => api.delete(`/activities/${id}/qa/${qaId}`),
 
+  // 活动总结
+  submitSummary: (id, data) => api.post(`/activities/${id}/summary`, data),
+  getSummary: (id) => api.get(`/activities/${id}/summary`),
+
   // 文件上传
   uploadPoster: (file) => {
     const formData = new FormData()
