@@ -162,7 +162,7 @@ function FeaturedCarousel({ items, navigate, theme }) {
   return (
     <div
       className="relative overflow-hidden rounded-2xl shadow-2xl"
-      style={{ minHeight: 340 }}
+      style={{ minHeight: 380 }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -179,9 +179,9 @@ function FeaturedCarousel({ items, navigate, theme }) {
           onClick={() => navigate(`/dashboard/activities/${a.id}`)}
         >
           {a.posterUrl ? (
-            <img src={a.posterUrl} alt="" className="w-full h-[340px] object-cover" />
+            <img src={a.posterUrl} alt="" className="w-full h-[380px] object-cover" />
           ) : (
-            <div className={`w-full h-[340px] bg-gradient-to-br ${grad}`}>
+            <div className={`w-full h-[380px] bg-gradient-to-br ${grad}`}>
               <div className="absolute inset-0 opacity-20"
                 style={{ backgroundImage: `radial-gradient(circle at 20% 50%, rgba(255,255,255,0.12) 0%, transparent 50%), radial-gradient(circle at 80% 20%, ${theme.accentIcon}33 0%, transparent 40%)` }} />
             </div>
@@ -312,7 +312,7 @@ export default function Home() {
             style={{ background: `linear-gradient(to top, ${t.fadeBottom} 0%, transparent 100%)` }} />
         </div>
 
-        <div className="relative max-w-[980px] mx-auto px-6 pt-12 pb-10">
+        <div className="relative px-6 lg:px-16 xl:px-24 pt-12 pb-10">
 
           {/* Hero */}
           <motion.div {...fade(0)} className="mb-10">
@@ -341,7 +341,7 @@ export default function Home() {
             <motion.div {...fade(0.25)} className="mb-10">
               <div className="rounded-2xl p-6 shadow-lg border"
                 style={{ background: t.statGlass, backdropFilter: 'blur(20px)', borderColor: t.cardBorder }}>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                   <StatCard icon={CalendarDays} value={data.stats.registeredCount || 0} label="已报名活动" color={t.accentIcon} delay={0.3} />
                   <StatCard icon={CheckCircle2} value={data.stats.checkinCount || 0} label="累计签到" color="#10b981" delay={0.35} />
                   {roles.includes('ORGANIZER') ? (
@@ -358,7 +358,7 @@ export default function Home() {
           )}
 
           {/* Content Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
 
             {/* Upcoming */}
             <motion.div {...fade(0.35)}

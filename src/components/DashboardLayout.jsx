@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Users, LogOut, ChevronLeft, ChevronDown, Menu, X, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck, Home, MessageCircle, FileText } from 'lucide-react'
+import { User, Users, LogOut, ChevronLeft, ChevronDown, Menu, X, CalendarDays, ClipboardList, LayoutDashboard, Bell, Megaphone, Tag, ShieldCheck, Ticket, ListChecks, UserCheck, ClipboardCheck, Home, MessageCircle, FileText, Search } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { authApi } from '../api/auth'
 import { userApi } from '../api/user'
@@ -71,15 +71,9 @@ const TOP_NAV_ITEMS = [
   { path: '/dashboard/my-activities', label: '我的活动', icon: Ticket },
   { path: '/dashboard/announcements', label: '系统公告', icon: Megaphone },
   { path: '/dashboard/notifications', label: '消息通知', icon: Bell },
+  { path: '/dashboard/friends', label: '好友', icon: Users },
+  { path: '/dashboard/messages', label: '私信', icon: MessageCircle },
 ]
-
-const SOCIAL_DROPDOWN = {
-  label: '社交', icon: MessageCircle,
-  children: [
-    { path: '/dashboard/friends', label: '好友', icon: Users },
-    { path: '/dashboard/messages', label: '私信', icon: MessageCircle },
-  ],
-}
 
 const ORG_DROPDOWN = {
   label: '组织管理', icon: ClipboardList, role: 'ORGANIZER',
@@ -398,34 +392,31 @@ function NavDropdown({ item, theme, location, dotBadges, onNavigate }) {
    TOP NAV LAYOUT — Student / Organizer
    ═══════════════════════════════════════════════ */
 function TopNavLayout({ children, ctx }) {
-  const { location, user, roles, theme, userMenuOpen, setUserMenuOpen, dotBadges, handleLogout } = ctx
+  const { location, navigate, user, roles, theme, userMenuOpen, setUserMenuOpen, dotBadges, handleLogout } = ctx
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const navItems = [...TOP_NAV_ITEMS]
-  const dropdowns = [SOCIAL_DROPDOWN]
-  if (roles.includes('ORGANIZER')) dropdowns.push(ORG_DROPDOWN)
+  const navItems = roles.includes('ORGANIZER')
+    ? [...TOP_NAV_ITEMS, ...ORG_DROPDOWN.children]
+    : [...TOP_NAV_ITEMS]
+  const dropdowns = []
 
   // all flat items for mobile drawer
-  const allMobileItems = [
-    ...TOP_NAV_ITEMS,
-    ...SOCIAL_DROPDOWN.children,
-    ...(roles.includes('ORGANIZER') ? ORG_DROPDOWN.children : []),
-  ]
+  const allMobileItems = [...navItems]
 
   return (
     <div className={`min-h-screen ${theme.bg}`} style={{ '--accent': theme.accentRgb, '--accent-light': theme.accentLightRgb, '--accent-dark': theme.accentDarkRgb }}>
       {/* Sticky top nav */}
       <header className={`sticky top-0 z-40 ${theme.topBar} backdrop-blur-xl border-b ${theme.topBorder}`}>
-        <div className="max-w-[1400px] mx-auto px-4 lg:px-8 flex items-center h-16">
-          {/* Logo */}
-          <Link to="/dashboard/home" className="flex items-center gap-2 mr-8 flex-shrink-0">
+        <div className="px-4 lg:px-10 flex items-center h-16 relative">
+          {/* Logo — left */}
+          <Link to="/dashboard/home" className="flex items-center gap-2 flex-shrink-0">
             <h1 className="font-display text-xl font-medium text-ink-800 tracking-tight whitespace-nowrap">
               Campus<span style={{ color: theme.accent }}>Hub</span>
             </h1>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-6 flex-1 h-full">
+          {/* Desktop nav — centered */}
+          <nav className={`hidden lg:flex items-center h-full absolute left-1/2 -translate-x-1/2 ${navItems.length <= 7 ? 'gap-10' : navItems.length <= 9 ? 'gap-7' : 'gap-5'}`}>
             {navItems.map(item => {
               const active = location.pathname === item.path
               return (
@@ -452,8 +443,10 @@ function TopNavLayout({ children, ctx }) {
             ))}
           </nav>
 
+          {/* Right section — search + avatar */}
+          <div className="flex-1" />
+
           {/* Mobile hamburger */}
-          <div className="lg:hidden flex-1" />
           <button
             onClick={() => setDrawerOpen(true)}
             className="lg:hidden text-ink-600 hover:text-ink-900 transition-colors mr-4"
@@ -537,7 +530,7 @@ function TopNavLayout({ children, ctx }) {
       </AnimatePresence>
 
       {/* Page content — full width */}
-      <main className="max-w-[1400px] mx-auto p-6 lg:p-10">
+      <main className="p-6 lg:p-10">
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 8 }}
