@@ -24,8 +24,12 @@ function formatDate(str) {
 
 function formatDateInput(str) {
   if (!str) return ''
-  const d = new Date(str)
-  return d.toISOString().slice(0, 16)
+  return str.slice(0, 16)
+}
+
+function toLocalDateTimePayload(value) {
+  if (!value) return null
+  return value.length === 16 ? `${value}:00` : value
 }
 
 function splitDateTime(isoStr) {
@@ -98,9 +102,9 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
       const payload = {
         ...form,
         maxParticipants: Number(form.maxParticipants),
-        startTime: form.startTime ? new Date(form.startTime).toISOString() : null,
-        endTime: form.endTime ? new Date(form.endTime).toISOString() : null,
-        registrationEnd: form.registrationEnd ? new Date(form.registrationEnd).toISOString() : null,
+        startTime: toLocalDateTimePayload(form.startTime),
+        endTime: toLocalDateTimePayload(form.endTime),
+        registrationEnd: toLocalDateTimePayload(form.registrationEnd),
         posterUrl: form.posterUrl || null,
         questions: form.questions.filter(q => q.trim()),
       }
