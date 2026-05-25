@@ -66,7 +66,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
     maxParticipants: activity?.maxParticipants || 0,
     startTime: formatDateInput(activity?.startTime) || '',
     endTime: formatDateInput(activity?.endTime) || '',
-    registrationDeadline: formatDateInput(activity?.registrationDeadline) || '',
+    registrationEnd: formatDateInput(activity?.registrationEnd) || '',
     posterUrl: activity?.posterUrl || '',
     questions: activity?.questions?.map(q => q.questionText) || [],
   })
@@ -100,7 +100,7 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
         maxParticipants: Number(form.maxParticipants),
         startTime: form.startTime ? new Date(form.startTime).toISOString() : null,
         endTime: form.endTime ? new Date(form.endTime).toISOString() : null,
-        registrationDeadline: form.registrationDeadline ? new Date(form.registrationDeadline).toISOString() : null,
+        registrationEnd: form.registrationEnd ? new Date(form.registrationEnd).toISOString() : null,
         posterUrl: form.posterUrl || null,
         questions: form.questions.filter(q => q.trim()),
       }
@@ -180,8 +180,8 @@ function ActivityFormModal({ activity, categories, onClose, onSaved }) {
               onChange={(v) => setForm(f => ({ ...f, endTime: v }))} />
           </div>
 
-          <DateTimeInput label="报名截止" value={form.registrationDeadline}
-            onChange={(v) => setForm(f => ({ ...f, registrationDeadline: v }))} />
+          <DateTimeInput label="报名截止" value={form.registrationEnd}
+            onChange={(v) => setForm(f => ({ ...f, registrationEnd: v }))} />
 
           {!isOnline && (
             <div>

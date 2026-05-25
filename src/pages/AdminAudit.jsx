@@ -70,7 +70,7 @@ function AuditDetailPanel({ activity, onClose, onAction }) {
               ['结束时间', formatDate(a.endTime)],
               ['活动地点', a.location || '-'],
               ['最大人数', a.maxParticipants > 0 ? `${a.maxParticipants} 人` : '不限'],
-              ['报名截止', formatDate(a.registrationDeadline)],
+              ['报名截止', formatDate(a.registrationEnd)],
               ['创建者', a.creatorName || `ID: ${a.creatorId}`],
             ].map(([label, value], idx) => (
               <div key={idx} className="flex items-center px-4 py-3">

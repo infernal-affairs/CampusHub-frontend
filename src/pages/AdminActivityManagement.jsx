@@ -113,7 +113,7 @@ function ActivityDetailPanel({ activity, onClose, onAction }) {
               ['活动地点', a.location || '-'],
               ['最大人数', a.maxParticipants > 0 ? `${a.maxParticipants} 人` : '不限'],
               ['当前报名', `${a.currentParticipants || 0} 人`],
-              ['报名截止', formatDate(a.registrationDeadline)],
+              ['报名截止', formatDate(a.registrationEnd)],
               ['创建者', a.creatorName || `ID: ${a.creatorId}`],
             ].map(([label, value], idx) => (
               <div key={idx} className="flex items-center px-4 py-3">
